@@ -35,7 +35,7 @@
 
 - 范围：`go.mod`、`go.sum`、`cmd/qaqd/`、`cmd/qaq-worker/`、`cmd/qaq-index/`、`cmd/qaqctl/`、`internal/`。
 - 任务：
-  - 初始化 Go `1.26.11` module，建立最小依赖集；
+  - 初始化 Go `1.26.12` module，建立最小依赖集；
   - 三进程支持 `--config`，启动时校验配置并暴露 `/healthz`、`/readyz`、`/metrics`；
   - 建立 gRPC client/server、mTLS/service identity、统一错误映射；
   - CI 切换到真实 Go 门禁，不再处于脚手架跳过状态。

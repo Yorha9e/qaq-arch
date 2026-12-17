@@ -23,7 +23,7 @@ SCHEMA_VERSION = "qaq-delivery-manifest-v1"
 MANIFEST_NAME = "MANIFEST.json"
 EXPECTED_BINARIES = ("qaqd", "qaq-worker", "qaq-index", "qaqctl")
 PACKAGE_STATUS = "internal_dev_verified / not_production_ready"
-REQUIRED_GO_VERSION = "go1.26.11"
+REQUIRED_GO_VERSION = "go1.26.12"
 GO_ENV_KEYS = ("GOOS", "GOARCH", "CGO_ENABLED", "GOFLAGS")
 GO_BUILD_FLAGS = ("-trimpath", "-buildvcs=false", "-ldflags=-s -w -buildid=")
 _SHA256_RE = re.compile(r"[0-9a-fA-F]{64}\Z")

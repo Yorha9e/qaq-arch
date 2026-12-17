@@ -306,7 +306,7 @@ class FakeRepository:
         self.git_tracked = "H README.md\n"
         self.source_commit = "b" * 40
         self.source_tree = "c" * 40
-        self.go_version = "go version go1.26.11 test/os"
+        self.go_version = "go version go1.26.12 test/os"
         self.go_env_values = {
             "GOOS": "linux",
             "GOARCH": "amd64",
@@ -564,7 +564,7 @@ class PackageBuildTests(unittest.TestCase):
         self.assertTrue(package.verify_package(self.output)["ok"])
 
     def test_go_version_requires_exact_match(self) -> None:
-        self.repository.go_version = "go version go1.26.110 test/os"
+        self.repository.go_version = "go version go1.26.120 test/os"
         code, result = self._invoke()
         self.assertEqual(1, code)
         self.assertFalse(result["ok"])

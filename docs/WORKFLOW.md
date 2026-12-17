@@ -57,7 +57,7 @@ make tools
 
 - 工具二进制安装到 `qaq-arch/.tools/bin/`，module cache、build cache、临时目录也限制在 `.tools/`。
 - 不执行全局 `go install`，不写全局 `GOPATH/bin`。
-- Go 版本固定为 `1.26.11`；脚本使用 `GOTOOLCHAIN=auto`，允许 Go 按 `go.mod` 选择已固定的补丁版本。
+- Go 版本固定为 `1.26.12`；脚本使用 `GOTOOLCHAIN=auto`，允许 Go 按 `go.mod` 选择已固定的补丁版本。
 - 当前 pin：`buf`、`protoc-gen-go`、`protoc-gen-go-grpc`、`govulncheck`。来源：`scripts/tools.versions.env`。
 
 Windows PowerShell 直接执行：
@@ -197,7 +197,7 @@ make migration-drill
 
 ## 8. Windows 友好说明
 
-- 推荐安装 Go `1.26.11`、Git for Windows、GNU Make；PowerShell 5.1 可直接运行 `scripts/*.ps1`。
+- 推荐安装 Go `1.26.12`、Git for Windows、GNU Make；PowerShell 5.1 可直接运行 `scripts/*.ps1`。
 - 没有 Make 时，使用 `scripts/check.ps1`、`scripts/generate.ps1`、`scripts/bootstrap-tools.ps1`、`scripts/run.ps1`。
 - Bash 用户使用对应 `.sh`；两种入口执行同一套 Go 命令与版本约束。
 - `.tools/`、`bin/`、`out/`、`var/` 已被 `.gitignore` 忽略；不要提交本机证书、数据库、快照或日志。

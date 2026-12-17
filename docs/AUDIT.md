@@ -183,7 +183,7 @@ go mod verify
 
 要求：
 
-- Go 与 CI 固定 `1.26.11`；工具版本集中在 `scripts/tools.versions.env`，本地 lock 位于 `.tools/tools.lock`。
+- Go 与 CI 固定 `1.26.12`；工具版本集中在 `scripts/tools.versions.env`，本地 lock 位于 `.tools/tools.lock`。
 - 新依赖必须先审批用途、许可证、维护状态、漏洞面与回滚成本。
 - `go.mod/go.sum` 变化与契约/实现 diff 一起评审；禁止运行时临时拉取未 pin 工具。
 - critical/high 已知漏洞清零；无法修复时阻断发布并记录例外审批。

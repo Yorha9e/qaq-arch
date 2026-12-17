@@ -33,7 +33,7 @@ qaqd → qaq-index → immutable snapshot → EvidenceBundle
 
 ### 2.2 Go 与共享包
 
-- Module：`github.com/Yorha9e/qaq-arch`，Go `1.26.11`。
+- Module：`github.com/Yorha9e/qaq-arch`，Go `1.26.12`。
 - `internal/apierr`：统一错误信封、HTTP/gRPC/legacy 映射。
 - `internal/identity`：静态 Bearer/Claims 与旧授权谓词。
 - `internal/policy`：版本化 TOML profile、default→tenant→project、原子 Reload、PolicySnapshot。
@@ -84,7 +84,7 @@ bash scripts/smoke.sh
 
 供应链修复记录：
 
-- Go `1.26.5` → `1.26.11`，修复标准库已知漏洞。
+- Go `1.26.5` → `1.26.12`，修复标准库已知漏洞。
 - `golang.org/x/net v0.55.0` → `v0.60.0`。
 - `google.golang.org/grpc v1.81.1` → `v1.83.2`。
 

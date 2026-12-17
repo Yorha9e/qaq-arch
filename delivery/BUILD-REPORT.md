@@ -7,7 +7,7 @@
 
 ## 1. 构建结果
 
-- Go：`go1.26.11 windows/amd64`
+- Go：`go1.26.12 windows/amd64`
 - 四二进制：
   - `bin/qaqd.exe`
   - `bin/qaq-worker.exe`

@@ -17,7 +17,7 @@
 ### 2.1 构建
 
 - 四二进制：`qaqd`、`qaq-worker`、`qaq-index`、`qaqctl`。
-- 固定 Go `1.26.11`；构建参数：`-trimpath -buildvcs=false -ldflags=-s -w -buildid=`。
+- 固定 Go `1.26.12`；构建参数：`-trimpath -buildvcs=false -ldflags=-s -w -buildid=`。
 - 后缀由 `go env GOOS` 决定；manifest 记录 `GOOS/GOARCH/CGO_ENABLED/GOFLAGS`。
 - 支持 `SOURCE_DATE_EPOCH`；CI 从 commit committer timestamp 注入。
 - `--require-clean` 同时检查普通 dirty、assume-unchanged 与 skip-worktree。

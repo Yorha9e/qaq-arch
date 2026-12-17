@@ -281,8 +281,8 @@ def main() -> int:
             fail(f"docs/IMPLEMENTATION-PLAN.md missing milestone: {token}")
 
     ci = read(".github/workflows/ci.yml")
-    if not re.search(r"go-version:\s*['\"]?1\.26\.11['\"]?", ci):
-        fail("CI must pin Go 1.26.11")
+    if not re.search(r"go-version:\s*['\"]?1\.26\.12['\"]?", ci):
+        fail("CI must pin Go 1.26.12")
     if not re.search(r"\bmake\s+release-check\b", ci):
         fail("CI must run the unified make release-check gate")
     action_refs = re.findall(r"^\s*uses:\s*([^\s#]+)", ci, re.MULTILINE)
@@ -334,8 +334,8 @@ def main() -> int:
                 continue
             key, value = line.split("=", 1)
             versions[key.strip()] = value.strip()
-    if versions.get("GO_VERSION") != "1.26.11":
-        fail("scripts/tools.versions.env must pin GO_VERSION=1.26.11")
+    if versions.get("GO_VERSION") != "1.26.12":
+        fail("scripts/tools.versions.env must pin GO_VERSION=1.26.12")
     node_version = versions.get("NODE_VERSION")
     if node_version != "24.18.0":
         fail("scripts/tools.versions.env must pin NODE_VERSION=24.18.0")
