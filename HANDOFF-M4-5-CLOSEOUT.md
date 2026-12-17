@@ -14,7 +14,7 @@
 - **M4-5 内部演示门已完成**：统一门禁、CI action SHA pin、供应链证据、依赖审批基线、交付包构建/校验与包内 smoke。
 - M4-5 最终 23 个门禁命令退出码为 0（含 Plugin 门禁）；Python 单测 53 passed / 3 skipped；独立审查 P0=0、P1=0。
 - **Plugin 0.2.0 源码已完成**：native `/v1/search` + legacy `/v1/retrieve` 双模式；Node 20/20、真实三进程 `v1`/`auto`/`legacy` 均通过；omkc 全局安装为 `qaq-query-arch`，工具名 `query_arch`，与旧版 `query` 并存；同一后端真实调用对照均 HTTP 200。
-- **M4-4 仍 `deferred`**：等待真实业务场景/复赛数据，不以合成数据补写容量结论。
+- **M4-4 仍 `deferred`**：等待真实业务场景数据，不以合成数据补写容量结论。
 - **M5 规模演进与 SaaS 缝隙同样 `deferred`**：等待真实触顶证据或明确业务需求。
 - **生产门仍 `blocked`**：缺真实容量/成本数据、生产证书生命周期、干净提交上的 CI 发布候选。
 - 当前不是生产就绪；未自动 commit/push。

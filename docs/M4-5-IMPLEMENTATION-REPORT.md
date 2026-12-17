@@ -86,7 +86,7 @@ tools → generate-check → check → test → parity → smoke → smoke-mtls
 
 ## 7. 未决项与边界
 
-- [open] M4-4 真实容量/成本数据：`deferred`，等待真实业务场景/复赛数据。
+- [open] M4-4 真实容量/成本数据：`deferred`，等待真实业务场景数据。
 - [open] 生产证书签发、轮换、吊销与秘密管理：未实现。
 - [open] 干净提交上的 CI 发布候选：当前工作树未提交，本地门禁使用 dirty 开发包；CI `--require-clean` 路径已在契约中固定。
 - [open] 是否需要 manifest 签名/带外可信摘要：当前仅自洽校验，生产发布前再决策。

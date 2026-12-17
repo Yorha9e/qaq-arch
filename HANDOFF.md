@@ -19,7 +19,7 @@
 - M4-3 备份恢复已完成，最终 P0=0、P1=0；active pointer、在线/离线备份、安全恢复与故障演练均已验证。
 - M4-5 内部演示门已完成，最终 P0=0、P1=0；统一门禁、CI pin、供应链证据、交付包构建/校验与包内 smoke 均已验证。
 - 最终 `generate-check/check/test/parity/smoke/smoke-mtls/migration-drill/backup-restore-drill/race/audit` 全部通过；`govulncheck` 代码受影响漏洞为 0。
-- M3 退出标准已满足；**M4-4 容量与性能记录已 deferred**，等待真实业务场景/复赛数据。
+- M3 退出标准已满足；**M4-4 容量与性能记录已 deferred**，等待真实业务场景数据。
 - 当前下一动作是**交付侧构建演示/验收物**；干净提交后再跑 CI 发布候选。
 - 最近证据见 `docs/M4-5-IMPLEMENTATION-REPORT.md`；治理与 Profile 口径见 `docs/GOVERNANCE-METADATA-MATRIX.md`、`docs/ADR-KNOWLEDGE-PROFILE.md`。
 - 生产证书生命周期、真实容量数据与生产门尚未完成；备份恢复与内部演示门已完成。
@@ -130,7 +130,7 @@ M4 直接相关位置：
 
 ### M4-4 容量与性能记录（deferred）
 
-- 2026-12-06 用户决定：等待真实业务场景/复赛数据后再做。
+- 2026-12-06 用户决定：等待真实业务场景数据后再做。
 - 不以合成数据补写容量结论；真实容量数据到位前，M4-5 生产门不能关闭。
 - 后续范围仍包括 2 vCPU/4GB 真实基线，以及上传、ingest、索引发布、查询、fetch/resolve 的吞吐与尾延迟。
 - 反馈投影 O(chain) 与 backfill 增量优化只按证据驱动。

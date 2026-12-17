@@ -286,7 +286,7 @@
   - 分析瓶颈，先优化再决定是否引入 SLO 硬门。
 - 验收：数字来自真实运行，不以最小闭环冒充基线；性能只记录与告警。
 - 证据：bench 命令、环境、原始数据、分析报告。
-- 状态：`deferred`（2026-12-06 用户决定）；等待真实业务场景/复赛数据后再执行。
+- 状态：`deferred`（2026-12-06 用户决定）；等待真实业务场景数据后再执行。
 
 ### M4-5 发布与供应链加固（P0）
 
@@ -335,7 +335,7 @@
 | O-02 | `implementing` | P1 | 各 job type 终态与 read-your-writes 时点 | M1-5、M3-2 | 核心状态机与 legacy entries 已通过；待 CLI 收口 |
 | O-03 | `verified` | P1 | expand/dual-read 期间旧二进制写入限制 | M3-4 | 物理隔离 + write freeze、migration drill 与独立复核通过 |
 | O-04 | `verified` | P1 | 旧 config 到 TOML profile 的兼容适配 | M3-3 | 迁移 golden、全门禁与独立复核通过 |
-| O-05 | `deferred` | P1 | 2 vCPU/4GB 实际容量曲线 | M4-4 | 2026-12-06 用户决定等待真实业务场景/复赛数据；真实 bench，不编造数字 |
+| O-05 | `deferred` | P1 | 2 vCPU/4GB 实际容量曲线 | M4-4 | 2026-12-06 用户决定等待真实业务场景数据；真实 bench，不编造数字 |
 | O-06 | `deferred` | P2 | SSO、文档 ACL、Postgres/ANN/Kafka | M5 | M4 触顶证据 + 独立里程碑评审 |
 | O-07 | `captured` | P1 | 上传 Range/断点续传、structured 格式与 artifact 清理 | M3-1 | 客户端需求确认 + 上传故障/清理测试 |
 | O-08 | `verified` | P1 | transient 退避、dead letter、可配置 lease | M3-2 | 核心测试与独立审查通过；运维参数 golden 后续补 |
