@@ -22,7 +22,7 @@ PIDS_FILE="$ROOT/var/qaq.pids"
 : >"$PIDS_FILE"
 
 cleanup_on_error() {
-  "$ROOT/scripts/stop.sh" >/dev/null 2>&1 || true
+  bash "$ROOT/scripts/stop.sh" >/dev/null 2>&1 || true
 }
 trap cleanup_on_error ERR
 

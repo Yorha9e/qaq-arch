@@ -421,7 +421,10 @@ def build_package(
     shutil.copy2(DELIVERY / "README.md", output_path / "README.md")
     shutil.copy2(DELIVERY / "certs" / "README.md", output_path / "deploy" / "certs" / "README.md")
     for script in ["start.sh", "stop.sh", "health.sh", "smoke.sh"]:
-        shutil.copy2(DELIVERY / "scripts" / script, output_path / "scripts" / script)
+        target = output_path / "scripts" / script
+        shutil.copy2(DELIVERY / "scripts" / script, target)
+        if os.name != "nt":
+            target.chmod(0o755)
 
     files = _collect_files(output_path)
     manifest = {
