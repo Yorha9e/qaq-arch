@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
 if [[ -z "${QAQ_TOKENS_JSON:-}" ]]; then
   export QAQ_TOKENS_JSON='[{"token":"dev-token","claims":{"subject":"dev-user","tenant_id":"internal","projects":["project-example"],"orgs":[],"scopes":[],"global_write":true,"all_access":false}}]'
 fi
