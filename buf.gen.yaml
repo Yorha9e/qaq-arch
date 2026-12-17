@@ -1,0 +1,10 @@
+version: v2
+plugins:
+  # 使用本地 PATH 中的 protoc-gen-go，不拉取远程插件。
+  - local: protoc-gen-go
+    out: api/gen/go
+    opt: paths=source_relative
+  # 使用本地 PATH 中的 protoc-gen-go-grpc，不拉取远程插件。
+  - local: protoc-gen-go-grpc
+    out: api/gen/go
+    opt: paths=source_relative

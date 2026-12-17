@@ -1,0 +1,29 @@
+# Local tool binaries and caches
+.tools/
+
+# Build, runtime, and test artifacts
+bin/
+out/
+dist/
+var/
+coverage*.out
+*.test
+*.prof
+*.log
+
+# Local secrets and certificates
+.env
+.env.*
+!.env.example
+deploy/config.local.toml
+deploy/certs/
+*.key
+
+# Python caches and temporary contract validators
+__pycache__/
+*.py[cod]
+.contract-validator-*/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

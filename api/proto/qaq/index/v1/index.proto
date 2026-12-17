@@ -1,0 +1,536 @@
+syntax = "proto3";
+
+package qaq.index.v1;
+
+import "google/protobuf/timestamp.proto";
+import "qaq/common/v1/common.proto";
+
+option go_package = "github.com/Yorha9e/qaq-arch/api/gen/go/qaq/index/v1;indexv1";
+
+// IndexService 是 qaqd 与 qaq-index 之间的内部检索契约。
+// 冻结语义：qaq-index 故障失败关闭，返回权威 503；不得返回空结果或旧快照静默兜底。
+service IndexService {
+  // Search 执行五路召回、RRF、资格门、正典优先折叠和稳定排序。
+  rpc Search(SearchRequest) returns (SearchResponse);
+
+  // FetchEvidence 按 evidence_id 或 fetch_handle 回查完整证据与治理元数据。
+  rpc FetchEvidence(FetchEvidenceRequest) returns (FetchEvidenceResponse);
+
+  // FetchDocument 按 doc_id 或 path + version 返回规范化文档分页。
+  rpc FetchDocument(FetchDocumentRequest) returns (FetchDocumentResponse);
+
+  // GetSnapshot 读取指定或当前 active snapshot 的状态。
+  rpc GetSnapshot(GetSnapshotRequest) returns (GetSnapshotResponse);
+
+  // ActivateSnapshot 原子切换 active snapshot，仅 admin service identity 可调用。
+  rpc ActivateSnapshot(ActivateSnapshotRequest) returns (ActivateSnapshotResponse);
+}
+
+// SearchRequest 是 qaqd 计算 query embedding 后传给 qaq-index 的检索请求。
+message SearchRequest {
+  // 冻结语义：权威请求上下文；tenant/project/org 权限由 qaq-index 强制校验。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：原始查询文本，用于词法、实体、标题和时间路；原始文本不得进入 metrics label。
+  string query_text = 2;
+
+  // 冻结语义：由 qaqd 计算的 query embedding；qaq-index 不依赖 embedding 端点或凭据。
+  repeated float query_vec = 3;
+
+  // 冻结语义：生成 query_vec 的模型标识。
+  string embedding_model = 4;
+
+  // 冻结语义：query_vec 维度；与索引快照维度不一致必须失败关闭。
+  int32 dimension = 5;
+
+  // 冻结语义：请求选择的策略 ID，必须与 context.policy_id 一致。
+  string policy_id = 6;
+
+  // 冻结语义：解析后的策略版本，必须与 context.policy_version 一致。
+  string policy_version = 7;
+
+  // 冻结语义：编译配置哈希，必须与 context.config_hash 一致。
+  string config_hash = 8;
+
+  // 冻结语义：default -> tenant -> project 合并后解析出的 recall policy。
+  qaq.common.v1.RecallPolicy recall_policy = 9;
+
+  // 冻结语义：可见性过滤条件，不是授权凭证；不得扩大 context 的权限。
+  qaq.common.v1.VisibilityContext visibility = 10;
+
+  // 冻结语义：可选的目标索引版本；缺省时使用当前 active snapshot。
+  optional string index_version = 11;
+
+  // 冻结语义：dense 路检索深度；不代表 representatives 最终条数上限。
+  // 最终代表数由 pool_cap、资格门与折叠规则决定，保持旧实现。
+  int32 k = 12;
+
+  // 冻结语义：是否返回 raw candidate pool；默认 false，raw candidates 永远不带正文。
+  bool include_raw_candidates = 13;
+
+  // 冻结语义：qaqd 写入的已解析 search 内联正文上限，不是客户端覆盖旋钮。
+  // 默认 0=不截断，保持旧 /v1/retrieve 行为等价；只有显式 profile >0 才允许截断。
+  // qaq-index 必须按 context 对应策略核对，不能信任调用方随意开启截断。
+  int32 search_inline_text_max_chars = 14;
+
+  // 冻结语义：Search 契约版本。
+  string schema_version = 15;
+
+  // 冻结语义：编译后的 dense 最低相似度资格门槛；presence 保留显式 0 覆盖。
+  // 缺省仅用于旧内部客户端兼容，按 0.55；新 qaqd 必须发送编译值。
+  optional double min_sim = 16;
+}
+
+// SearchResponse 是 raw candidate pool 与折叠后 representatives 的权威结果。
+message SearchResponse {
+  // 冻结语义：与请求一致的权威请求上下文。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：实际使用的索引版本。
+  string index_version = 2;
+
+  // 冻结语义：实际使用的策略版本。
+  string policy_version = 3;
+
+  // 冻结语义：实际 snapshot 对应的 fact_seq，用于审计和 read-your-writes 判定。
+  int64 snapshot_fact_seq = 4;
+
+  // 冻结语义：折叠前候选池大小，与旧 retrieve 口径一致。
+  int32 pool_size = 5;
+
+  // 冻结语义：因正典优先折叠而丢弃的候选数量，与旧 retrieve 口径一致。
+  int32 folded = 6;
+
+  // 冻结语义：raw candidate pool，保持稳定顺序，绝不包含正文。
+  repeated RawCandidate raw_candidates = 7;
+
+  // 冻结语义：折叠后的代表证据，保持稳定顺序；仅包含 qualified 且通过治理门的候选。
+  repeated Representative representatives = 8;
+
+  // 冻结语义：Search 响应契约版本。
+  string schema_version = 9;
+}
+
+// RawCandidate 是用于审计和回放的折叠前候选，不携带正文。
+message RawCandidate {
+  // 冻结语义：chunk ID。
+  string chunk_id = 1;
+
+  // 冻结语义：entry ID。
+  string entry_id = 2;
+
+  // 冻结语义：evidence ID。
+  string evidence_id = 3;
+
+  // 冻结语义：融合后的稳定排名。
+  int32 rank = 4;
+
+  // 冻结语义：dense 相似度。
+  double sim = 5;
+
+  // 冻结语义：RRF 融合分。
+  double rrf = 6;
+
+  // 冻结语义：BM25 分数。
+  double bm25 = 7;
+
+  // 冻结语义：召回通道，取值为 dense/bm25/entity/title/time，顺序保持旧实现。
+  repeated string matched_by = 8;
+
+  // 冻结语义：是否通过任一路资格门；raw candidate 可以为 false。
+  bool qualified = 9;
+
+  // 冻结语义：条目状态，例如 active/pending/historical/deprecated。
+  string status = 10;
+
+  // 冻结语义：条目版本。
+  int64 version = 11;
+
+  // 冻结语义：条目生效日期，格式 YYYY-MM-DD。
+  string date = 12;
+
+  // 冻结语义：来源类型。
+  string source_type = 13;
+
+  // 冻结语义：授权 scope。
+  string scope = 14;
+
+  // 冻结语义：项目 ID。
+  string project_id = 15;
+
+  // 冻结语义：租户 ID。
+  string tenant_id = 16;
+
+  // 冻结语义：path#section~block 格式的 SourceRef。
+  string source_ref = 17;
+
+  // 冻结语义：正典条目 ID；非 alias 时可为空。
+  string canonical_id = 18;
+
+  // 冻结语义：当前 candidate 是否为某正典的 alias。
+  bool alias = 19;
+
+  // 冻结语义：若被折叠，记录折叠到的代表 candidate 标识；未折叠时为空。
+  string folded_into = 20;
+
+  // 冻结语义：是否参与未消解 conflict 关系。
+  bool conflict = 21;
+
+  // 冻结语义：冲突伙伴 entry ID，顺序保持旧实现。
+  repeated string conflict_with = 22;
+
+  // 冻结语义：锚点状态，取值为 resolved/drifted/unresolved/unknown。
+  string anchor_state = 23;
+}
+
+// Representative 是折叠后用于 EvidenceBundle 的代表证据。
+// 冻结语义：deprecated/unresolved/not-qualified 不进入 representatives；
+// qualified 过滤由 qaq-index 在输出前完成，qaqd 不重复折叠。
+message Representative {
+  // 冻结语义：chunk ID。
+  string chunk_id = 1;
+
+  // 冻结语义：entry ID。
+  string entry_id = 2;
+
+  // 冻结语义：evidence ID。
+  string evidence_id = 3;
+
+  // 冻结语义：折叠后的稳定排名。
+  int32 rank = 4;
+
+  // 冻结语义：内联正文；仅受显式 profile 的 search_inline_text_max_chars 限制。
+  string text = 5;
+
+  // 冻结语义：正文是否被 policy 截断。
+  bool text_truncated = 6;
+
+  // 冻结语义：完整未截断正文的 SHA-256，小写十六进制；截断时必须返回。
+  string text_sha256 = 7;
+
+  // 冻结语义：租户绑定的不透明回查句柄；截断时必须能通过 FetchEvidence 回查完整正文。
+  string fetch_handle = 8;
+
+  // 冻结语义：dense 相似度。
+  double sim = 9;
+
+  // 冻结语义：RRF 融合分。
+  double rrf = 10;
+
+  // 冻结语义：BM25 分数。
+  double bm25 = 11;
+
+  // 冻结语义：召回通道，取值为 dense/bm25/entity/title/time，顺序保持旧实现。
+  repeated string matched_by = 12;
+
+  // 冻结语义：进入 representatives 前必须已通过资格门，因此恒为 true。
+  bool qualified = 13;
+
+  // 冻结语义：条目状态，例如 active/pending/historical/deprecated。
+  string status = 14;
+
+  // 冻结语义：条目版本。
+  int64 version = 15;
+
+  // 冻结语义：条目生效日期，格式 YYYY-MM-DD。
+  string date = 16;
+
+  // 冻结语义：来源类型。
+  string source_type = 17;
+
+  // 冻结语义：授权 scope。
+  string scope = 18;
+
+  // 冻结语义：项目 ID。
+  string project_id = 19;
+
+  // 冻结语义：租户 ID。
+  string tenant_id = 20;
+
+  // 冻结语义：path#section~block 格式的 SourceRef。
+  string source_ref = 21;
+
+  // 冻结语义：正典条目 ID；非 alias 时可为空。
+  string canonical_id = 22;
+
+  // 冻结语义：当前代表是否仍为 alias；正典优先折叠后由旧规则决定。
+  bool alias = 23;
+
+  // 冻结语义：若代表由折叠产生，记录其来源标识；未折叠时为空。
+  string folded_into = 24;
+
+  // 冻结语义：是否参与未消解 conflict 关系。
+  bool conflict = 25;
+
+  // 冻结语义：冲突伙伴 entry ID，顺序保持旧实现。
+  repeated string conflict_with = 26;
+
+  // 冻结语义：锚点状态，取值为 resolved/drifted/unresolved/unknown。
+  string anchor_state = 27;
+
+  // 冻结语义：当前规范化文档 ID；客户端应优先用它回查完整上下文。
+  string document_id = 28;
+
+  // 冻结语义：当前规范化文档版本；不等于历史 chunk 的 version。
+  int64 current_document_version = 29;
+
+  // 冻结语义：被当前条目 supersede 的旧条目 ID；新建条目可为空。
+  string supersedes_id = 30;
+}
+
+// FetchEvidenceRequest 按稳定证据标识或租户绑定句柄回查证据。
+message FetchEvidenceRequest {
+  // 冻结语义：权威请求上下文；fetch 强制 tenant/project/org 权限。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：优先使用的 evidence ID。
+  optional string evidence_id = 2;
+
+  // 冻结语义：Search 截断时返回的租户绑定 fetch_handle。
+  optional string fetch_handle = 3;
+
+  // 冻结语义：entry ID；与 version 一起使用，优先级高于裸 SourceRef。
+  optional string entry_id = 4;
+
+  // 冻结语义：与 entry_id 一起使用的条目版本。
+  optional int64 version = 5;
+
+  // 冻结语义：仅允许在当前 tenant/project 授权上下文中使用；普通 fetch 多匹配返回 409 ambiguous_source_ref。
+  // resolve 模式对可见候选做确定性重定位，不返回 409。
+  optional string source_ref = 6;
+
+  // 冻结语义：FetchEvidence 契约版本。
+  string schema_version = 7;
+
+  // 冻结语义：编译后的 fetch_evidence 正文上限；0 表示不截断，请求不能覆盖 policy。
+  int32 fetch_evidence_text_max_chars = 8;
+
+  // 冻结语义：presence 表示启用 resolve 锚点重定位；空字符串表示仅按位置解析。
+  // SourceRef 选择器在同 path 候选上运行四级重定位；稳定证据选择器只做摘录校验。
+  optional string resolve_quote = 9;
+
+  // 冻结语义：由 qaqd 从认证 claims 解析的可见性过滤；不得扩大 context 权限。
+  qaq.common.v1.VisibilityContext visibility = 10;
+}
+
+// FetchEvidenceResponse 返回完整证据、治理元数据和引用信封。
+message FetchEvidenceResponse {
+  // 冻结语义：与请求一致的权威请求上下文。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：证据与治理元数据；正文上限由编译后的 fetch policy 决定。
+  Representative evidence = 2;
+
+  // 冻结语义：可审计的引用信封。
+  qaq.common.v1.CitationEnvelope citation = 3;
+
+  // 冻结语义：实际使用的索引版本。
+  string index_version = 4;
+
+  // 冻结语义：实际使用的策略版本。
+  string policy_version = 5;
+
+  // 冻结语义：FetchEvidence 响应契约版本。
+  string schema_version = 6;
+}
+
+// FetchDocumentRequest 按 doc_id 或 path + version 读取规范化文档。
+message FetchDocumentRequest {
+  // 冻结语义：权威请求上下文；不得用裸 path/SourceRef 跨租户访问。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：文档稳定 ID，优先于 path。
+  oneof document {
+    string doc_id = 2;
+    string path = 3;
+  }
+
+  // 冻结语义：文档版本；使用 path 定位时必须提供，避免静默选择最新版本。
+  optional int64 version = 4;
+
+  // 冻结语义：上一页返回的 opaque page token；分页大小由编译后的 policy 决定。
+  string page_token = 5;
+
+  // 冻结语义：FetchDocument 契约版本。
+  string schema_version = 6;
+
+  // 冻结语义：编译后的 fetch_document 正文上限；0 表示不截断。
+  int32 fetch_document_text_max_chars = 7;
+
+  // 冻结语义：编译后的 fetch_document 分页大小。
+  int32 fetch_document_page_size = 8;
+}
+
+// FetchDocumentResponse 返回规范化文档的一页正文与分页信息。
+message FetchDocumentResponse {
+  // 冻结语义：与请求一致的权威请求上下文。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：文档稳定 ID。
+  string doc_id = 2;
+
+  // 冻结语义：文档路径。
+  string path = 3;
+
+  // 冻结语义：文档版本。
+  optional int64 version = 4;
+
+  // 冻结语义：当前页正文；受 fetch_document_text_max_chars 限制。
+  string text = 5;
+
+  // 冻结语义：当前页正文是否因 policy 上限被截断。
+  bool text_truncated = 6;
+
+  // 冻结语义：当前页完整未截断正文的 SHA-256，小写十六进制。
+  string text_sha256 = 7;
+
+  // 冻结语义：本页实际使用的分页大小。
+  int32 page_size = 8;
+
+  // 冻结语义：下一页 token；为空表示没有下一页。
+  string next_page_token = 9;
+
+  // 冻结语义：文档总字符数。
+  int64 total_chars = 10;
+
+  // 冻结语义：实际使用的索引版本。
+  string index_version = 11;
+
+  // 冻结语义：实际使用的策略版本。
+  string policy_version = 12;
+
+  // 冻结语义：当前页涉及的引用信封。
+  repeated qaq.common.v1.CitationEnvelope citations = 13;
+
+  // 冻结语义：FetchDocument 响应契约版本。
+  string schema_version = 14;
+
+  // 冻结语义：文档所属项目；qaqd 必须据此复核 Claims，不能信任请求未填 project_id。
+  string project_id = 15;
+
+  // 冻结语义：文档授权 scope；qaqd 必须据此复核 Claims。
+  string scope = 16;
+}
+
+// SnapshotManifest 是索引 artifact 的最小清单。
+message SnapshotManifest {
+  // 冻结语义：快照所属租户。
+  string tenant_id = 1;
+
+  // 冻结语义：快照对应的索引版本。
+  string index_version = 2;
+
+  // 冻结语义：构建快照时固定的 fact_seq。
+  int64 fact_seq = 3;
+
+  // 冻结语义：快照内容 schema 版本。
+  string schema_version = 4;
+
+  // 冻结语义：artifact 校验和；qaq-index 加载前必须校验。
+  string checksum = 5;
+
+  // 冻结语义：artifact 的稳定存储 URI。
+  string artifact_uri = 6;
+
+  // 冻结语义：快照创建时间。
+  google.protobuf.Timestamp created_at = 7;
+
+  // 冻结语义：快照 embedding 模型标识；加载前必须校验。
+  string embedding_model = 8;
+
+  // 冻结语义：快照向量维度；加载前必须校验。
+  int32 dimension = 9;
+}
+
+// SnapshotState 是冻结的 snapshot 发布状态机。
+enum SnapshotState {
+  // 冻结语义：未指定状态，不能作为有效响应。
+  SNAPSHOT_STATE_UNSPECIFIED = 0;
+
+  // 冻结语义：正在从固定 fact_seq 构建。
+  SNAPSHOT_STATE_BUILDING = 1;
+
+  // 冻结语义：artifact 已写入 SnapshotStore。
+  SNAPSHOT_STATE_ARTIFACT_WRITTEN = 2;
+
+  // 冻结语义：正在发布。
+  SNAPSHOT_STATE_PUBLISHING = 3;
+
+  // 冻结语义：qaq-index 已加载但尚未原子切换为 active。
+  SNAPSHOT_STATE_LOADED = 4;
+
+  // 冻结语义：当前 active snapshot。
+  SNAPSHOT_STATE_ACTIVE = 5;
+
+  // 冻结语义：发布失败；必须保留旧 active snapshot。
+  SNAPSHOT_STATE_FAILED = 6;
+}
+
+// SnapshotStatus 是单个 snapshot 的运维读模型。
+message SnapshotStatus {
+  // 冻结语义：snapshot manifest。
+  SnapshotManifest manifest = 1;
+
+  // 冻结语义：发布状态。
+  SnapshotState state = 2;
+
+  // 冻结语义：是否为当前 active snapshot。
+  bool is_active = 3;
+
+  // 冻结语义：最近一次失败或校验错误。
+  qaq.common.v1.ErrorEnvelope last_error = 4;
+
+  // 冻结语义：成为 active 的时间；尚未 active 时为空。
+  google.protobuf.Timestamp activated_at = 5;
+}
+
+// GetSnapshotRequest 读取指定版本；index_version 缺省时读取当前 active。
+message GetSnapshotRequest {
+  // 冻结语义：权威请求上下文。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：可选的目标索引版本；缺省返回 active snapshot。
+  optional string index_version = 2;
+
+  // 冻结语义：GetSnapshot 契约版本。
+  string schema_version = 3;
+}
+
+// GetSnapshotResponse 返回目标 snapshot 与当前 active snapshot 状态。
+message GetSnapshotResponse {
+  // 冻结语义：请求目标的 snapshot 状态。
+  SnapshotStatus status = 1;
+
+  // 冻结语义：当前 active snapshot 状态；用于确认失败发布是否保留旧版本。
+  SnapshotStatus active = 2;
+
+  // 冻结语义：GetSnapshot 响应契约版本。
+  string schema_version = 3;
+}
+
+// ActivateSnapshotRequest 是 admin service identity 的原子切换命令。
+message ActivateSnapshotRequest {
+  // 冻结语义：权威请求上下文；仅 admin service identity 可调用。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：待激活 manifest；tenant_id 必须与 context 一致，checksum/schema/dimension 必须通过校验。
+  SnapshotManifest manifest = 2;
+
+  // 冻结语义：可选的当前 active 版本前置条件；不一致返回 409，不得静默覆盖。
+  optional string expected_active_index_version = 3;
+
+  // 冻结语义：ActivateSnapshot 契约版本。
+  string schema_version = 4;
+}
+
+// ActivateSnapshotResponse 返回原子切换结果。
+message ActivateSnapshotResponse {
+  // 冻结语义：切换后的 snapshot 状态。
+  SnapshotStatus status = 1;
+
+  // 冻结语义：切换前的 active 索引版本。
+  string previous_active_index_version = 2;
+
+  // 冻结语义：ActivateSnapshot 响应契约版本。
+  string schema_version = 3;
+}

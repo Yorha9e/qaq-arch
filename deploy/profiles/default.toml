@@ -1,0 +1,13 @@
+schema_version = "1"
+policy_id = "default"
+
+# 0 means no truncation and preserves legacy /v1/retrieve behavior.
+search_inline_text_max_chars = 0
+fetch_evidence_text_max_chars = 0
+fetch_document_text_max_chars = 0
+fetch_document_page_size = 20
+
+[upload]
+max_bytes = 10485760
+max_total_bytes = 134217728
+require_checksum = true

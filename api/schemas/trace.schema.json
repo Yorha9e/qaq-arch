@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trace.schema.json",
+  "title": "QAQ trace record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ts",
+    "kind",
+    "trace_id",
+    "service",
+    "fields"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "ts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Unix timestamp in milliseconds."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "request_start",
+        "auth",
+        "policy_resolve",
+        "embedding",
+        "index_search",
+        "search",
+        "fetch_evidence",
+        "fetch_document",
+        "resolve",
+        "job_submit",
+        "job_poll",
+        "job_lookup",
+        "job_get",
+        "job_cancel",
+        "job_stage",
+        "upload_create",
+        "upload_file",
+        "upload_commit",
+        "upload_get",
+        "legacy_sync_adapter",
+        "admin_snapshot",
+        "admin_job",
+        "admin_config",
+        "migration_reload",
+        "config_reload",
+        "knowledge_profile.reload_requested",
+        "knowledge_profile.reload_applied",
+        "knowledge_profile.reload_failed",
+        "turn_start",
+        "retrieve",
+        "request_end",
+        "error"
+      ]
+    },
+    "trace_id": {
+      "$ref": "common.schema.json#/$defs/TraceId"
+    },
+    "request_id": {
+      "$ref": "common.schema.json#/$defs/RequestId"
+    },
+    "tenant_id": {
+      "$ref": "common.schema.json#/$defs/TenantId"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/ProjectId"
+    },
+    "actor_or_service_identity": {
+      "$ref": "common.schema.json#/$defs/Identity"
+    },
+    "service": {
+      "type": "string",
+      "enum": [
+        "qaqd",
+        "qaq-worker",
+        "qaq-index",
+        "plugin"
+      ]
+    },
+    "span_id": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{16,32}$"
+    },
+    "parent_span_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Fa-f0-9]{16,32}$"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "started",
+        "ok",
+        "error"
+      ]
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "duration_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "request_id": {
+          "$ref": "common.schema.json#/$defs/RequestId"
+        },
+        "client_trace_id": {
+          "$ref": "common.schema.json#/$defs/TraceId"
+        },
+        "tenant_id": {
+          "$ref": "common.schema.json#/$defs/TenantId"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/ProjectId"
+        },
+        "actor_or_service_identity": {
+          "$ref": "common.schema.json#/$defs/Identity"
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "old_mode": {
+          "type": "string",
+          "enum": ["legacy", "dual", "new"]
+        },
+        "new_mode": {
+          "type": "string",
+          "enum": ["legacy", "dual", "new"]
+        },
+        "config_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "old_config_hash": {
+          "$ref": "common.schema.json#/$defs/Sha256"
+        },
+        "new_config_hash": {
+          "$ref": "common.schema.json#/$defs/Sha256"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "http_status": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "error_code": {
+          "anyOf": [
+            { "$ref": "error-envelope.schema.json#/$defs/ErrorCode" },
+            { "const": "" }
+          ]
+        },
+        "job_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "upload_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "file_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "job_type": {
+          "$ref": "job.schema.json#/$defs/JobType"
+        },
+        "job_status": {
+          "$ref": "job.schema.json#/$defs/JobState"
+        },
+        "fact_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resolve_state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "created",
+            "uploading",
+            "uploaded",
+            "committed",
+            "validating",
+            "ingesting",
+            "indexing",
+            "succeeded",
+            "failed",
+            "partial",
+            "cancelled",
+            "dead_letter",
+            "running"
+          ]
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "backlog": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "k": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pool_size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "folded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "embedding_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "embedding_dimension": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "embedding_cache_hit": {
+          "type": "boolean"
+        },
+        "index_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "snapshot_fact_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "policy_id": {
+          "$ref": "common.schema.json#/$defs/PolicyId"
+        },
+        "policy_version": {
+          "$ref": "common.schema.json#/$defs/PolicyVersion"
+        },
+        "config_hash": {
+          "$ref": "common.schema.json#/$defs/ConfigHash"
+        },
+        "knowledge_profile_id": {
+          "$ref": "common.schema.json#/$defs/KnowledgeProfileId"
+        },
+        "knowledge_profile_version": {
+          "$ref": "common.schema.json#/$defs/KnowledgeProfileVersion"
+        },
+        "knowledge_config_hash": {
+          "$ref": "common.schema.json#/$defs/KnowledgeConfigHash"
+        },
+        "old_knowledge_profile_id": {
+          "$ref": "common.schema.json#/$defs/KnowledgeProfileId"
+        },
+        "old_knowledge_profile_version": {
+          "$ref": "common.schema.json#/$defs/KnowledgeProfileVersion"
+        },
+        "old_knowledge_config_hash": {
+          "$ref": "common.schema.json#/$defs/KnowledgeConfigHash"
+        },
+        "new_knowledge_profile_id": {
+          "$ref": "common.schema.json#/$defs/KnowledgeProfileId"
+        },
+        "new_knowledge_profile_version": {
+          "$ref": "common.schema.json#/$defs/KnowledgeProfileVersion"
+        },
+        "new_knowledge_config_hash": {
+          "$ref": "common.schema.json#/$defs/KnowledgeConfigHash"
+        },
+        "retained_knowledge_profile_version": {
+          "$ref": "common.schema.json#/$defs/KnowledgeProfileVersion"
+        },
+        "inline_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fetched_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text_truncated": {
+          "type": "boolean"
+        },
+        "bytes_in": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_out": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retry_after_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          }
+        },
+        "citation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,191}$"
+          }
+        },
+        "exception.type": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$comment": "Raw query text, prompts, tokens, and credentials must not be recorded in trace fields or metrics labels."
+}

@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge-profile-snapshot.schema.json",
+  "title": "QAQ compiled knowledge profile snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_version",
+    "config_hash",
+    "tenant_id",
+    "project_id",
+    "visible_fields",
+    "hidden_fields",
+    "protected_fields",
+    "field_mappings",
+    "status_mapping",
+    "timeline",
+    "liveness",
+    "credit",
+    "defaults",
+    "compatibility"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "profile_id": {
+      "$ref": "common.schema.json#/$defs/KnowledgeProfileId"
+    },
+    "profile_version": {
+      "$ref": "common.schema.json#/$defs/KnowledgeProfileVersion"
+    },
+    "config_hash": {
+      "$ref": "common.schema.json#/$defs/KnowledgeConfigHash"
+    },
+    "tenant_id": {
+      "$ref": "common.schema.json#/$defs/TenantId"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/ProjectId"
+    },
+    "visible_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hidden_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "protected_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "field_mappings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "status_mapping": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "timeline": {
+      "$ref": "#/$defs/TimelineConfig"
+    },
+    "liveness": {
+      "$ref": "#/$defs/LivenessConfig"
+    },
+    "credit": {
+      "$ref": "#/$defs/CreditBindings"
+    },
+    "defaults": {
+      "$ref": "#/$defs/Defaults"
+    },
+    "compatibility": {
+      "$ref": "#/$defs/CompatibilityConfig"
+    }
+  },
+  "$defs": {
+    "TimelineConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "use_for_credit",
+        "entity_key",
+        "distance_source",
+        "event_types",
+        "coverage_field",
+        "distance_bands"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "use_for_credit": {
+          "type": "boolean"
+        },
+        "entity_key": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "distance_source": {
+          "type": "string"
+        },
+        "event_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "coverage_field": {
+          "type": "string"
+        },
+        "distance_bands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DistanceBand"
+          }
+        }
+      }
+    },
+    "DistanceBand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max",
+        "multiplier"
+      ],
+      "properties": {
+        "max": {
+          "type": "integer"
+        },
+        "multiplier": {
+          "type": "number"
+        }
+      }
+    },
+    "LivenessConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_version",
+        "priority",
+        "stable_requires_human",
+        "rules"
+      ],
+      "properties": {
+        "rule_version": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stable_requires_human": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "CreditBindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formula",
+        "fresh_source",
+        "auth_source",
+        "scope_source",
+        "anchor_source",
+        "conflict_source"
+      ],
+      "properties": {
+        "formula": {
+          "type": "string"
+        },
+        "fresh_source": {
+          "type": "string"
+        },
+        "auth_source": {
+          "type": "string"
+        },
+        "scope_source": {
+          "type": "string"
+        },
+        "anchor_source": {
+          "type": "string"
+        },
+        "conflict_source": {
+          "type": "string"
+        }
+      }
+    },
+    "Defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "missing_coverage",
+        "unknown_fresh"
+      ],
+      "properties": {
+        "missing_coverage": {
+          "type": "string"
+        },
+        "unknown_fresh": {
+          "type": "number"
+        }
+      }
+    },
+    "CompatibilityConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legacy_sync"
+      ],
+      "properties": {
+        "legacy_sync": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$comment": "Knowledge profile snapshots are independent from retrieval policy snapshots and do not grant authorization."
+}

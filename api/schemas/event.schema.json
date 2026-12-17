@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "event.schema.json",
+  "title": "QAQ tenant-scoped audit event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "tenant_id",
+    "seq",
+    "type",
+    "occurred_at",
+    "actor_or_service_identity",
+    "request_id",
+    "trace_id",
+    "payload",
+    "prev_hash",
+    "hash"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "tenant_id": {
+      "$ref": "common.schema.json#/$defs/TenantId"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "ingest",
+        "feedback",
+        "regression",
+        "rollback",
+        "entry_upsert",
+        "entry_edit",
+        "upload_commit",
+        "snapshot_published",
+        "snapshot_rolled_back",
+        "config_reloaded",
+        "job_retried"
+      ]
+    },
+    "occurred_at": {
+      "$ref": "common.schema.json#/$defs/DateTime"
+    },
+    "actor_or_service_identity": {
+      "$ref": "common.schema.json#/$defs/Identity"
+    },
+    "request_id": {
+      "$ref": "common.schema.json#/$defs/RequestId"
+    },
+    "trace_id": {
+      "$ref": "common.schema.json#/$defs/TraceId"
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "payload": {
+      "$ref": "#/$defs/EventPayload"
+    },
+    "prev_hash": {
+      "$ref": "common.schema.json#/$defs/PrevHash"
+    },
+    "hash": {
+      "$ref": "common.schema.json#/$defs/Sha256"
+    }
+  },
+  "$defs": {
+    "EventPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "entry_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          }
+        },
+        "chunk_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_ref": {
+          "$ref": "common.schema.json#/$defs/SourceRef"
+        },
+        "citation": {
+          "$ref": "citation-envelope.schema.json"
+        },
+        "feedback_type": {
+          "type": "string",
+          "enum": [
+            "up",
+            "down",
+            "correction",
+            "gap",
+            "confirm"
+          ]
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fact_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "index_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "upload_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "snapshot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "policy_id": {
+          "$ref": "common.schema.json#/$defs/PolicyId"
+        },
+        "policy_version": {
+          "$ref": "common.schema.json#/$defs/PolicyVersion"
+        },
+        "config_hash": {
+          "$ref": "common.schema.json#/$defs/ConfigHash"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$comment": "hash = SHA256(payload || 0x1f || prev_hash); prev_hash is resolved only within the same tenant."
+}

@@ -1,0 +1,121 @@
+# Product and operations governance profile.
+# Contract target: reuse credit-v1 and existing liveness states with business timeline signals.
+
+schema_version = "1"
+profile_id = "product_ops_v1"
+profile_version = "1.0.0"
+profile_kind = "governance"
+description = "Product and operations knowledge governance profile based on business events."
+
+[visibility]
+hide = [
+  "commit_distance",
+  "changed_loc_distance",
+  "release_distance",
+  "code_symbols",
+  "ci_status",
+  "mr_approved",
+  "repo",
+  "branch",
+  "codeowners",
+]
+protect = [
+  "tenant_id",
+  "project_id",
+  "source_ref",
+  "content_hash",
+  "status",
+  "profile_id",
+  "profile_version",
+]
+
+[mapping]
+document_updated_at = "recorded_at"
+meeting_date = "occurred_at"
+approved_at = "confirmed_at"
+effective_at = "effective_at"
+superseded_at = "superseded_at"
+decision_status = "status"
+project_name = "project_id"
+topic_key = "entity_id"
+owner = "owner"
+approver = "authority"
+source_type = "source_type"
+
+[status_mapping]
+effective = "active"
+confirmed = "pending"
+proposed = "pending"
+superseded = "historical"
+deprecated = "deprecated"
+
+[timeline]
+enabled = true
+use_for_credit = true
+entity_key = ["project_id", "topic_key"]
+distance_source = "relevant_events"
+coverage_field = "timeline_coverage"
+event_types = [
+  "document_updated",
+  "meeting_decision",
+  "chat_confirmed",
+  "approval_recorded",
+  "rule_effective",
+  "project_status_changed",
+  "knowledge_superseded",
+  "conflict_opened",
+  "knowledge_confirmed_stable",
+]
+
+[[timeline.distance_bands]]
+max = 0
+multiplier = 1.0
+
+[[timeline.distance_bands]]
+max = 2
+multiplier = 0.9
+
+[[timeline.distance_bands]]
+max = 5
+multiplier = 0.75
+
+[[timeline.distance_bands]]
+max = -1
+multiplier = 0.6
+
+[liveness]
+rule_version = "business-liveness-v1"
+priority = [
+  "not_covered",
+  "conflict",
+  "stale",
+  "suspect",
+  "current",
+  "stable",
+  "unknown",
+]
+stable_requires_human = true
+
+[liveness.rules]
+not_covered = "no_timeline_or_governance_signal"
+conflict = "unresolved_current_candidates"
+stale = "superseded_or_deprecated_or_historical"
+suspect = "proposed_or_pending_or_overdue"
+current = "confirmed_and_effective"
+stable = "human_confirmed_with_review_evidence"
+unknown = "insufficient_evidence"
+
+[credit]
+formula = "credit-v1"
+fresh_source = "business_timeline"
+auth_source = "source_type"
+scope_source = "project_scope"
+anchor_source = "source_precision"
+conflict_source = "relation"
+
+[defaults]
+missing_coverage = "NOT_COVERED"
+unknown_fresh = 0.6
+
+[compatibility]
+legacy_sync = true

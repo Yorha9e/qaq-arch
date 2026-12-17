@@ -1,0 +1,323 @@
+{
+  "cases": [
+    {
+      "name": "path_missing",
+      "entries": [
+        {
+          "id": "e1",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令为 make build。",
+          "quote_prefix": "构建命令为",
+          "quote_suffix": "make build。",
+          "status": "active",
+          "version": 2
+        }
+      ],
+      "ref": "docs/missing.md#构建~0",
+      "quote": "",
+      "expect": {
+        "state": "unresolved",
+        "entry_id": "",
+        "note": "路径不存在"
+      }
+    },
+    {
+      "name": "exact_current_without_quote",
+      "entries": [
+        {
+          "id": "e1",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令为 make build。",
+          "quote_prefix": "构建命令为",
+          "quote_suffix": "make build。",
+          "status": "active",
+          "version": 2
+        },
+        {
+          "id": "e1-old",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令 make build",
+          "quote_prefix": "构建命令 make build",
+          "quote_suffix": "构建命令 make build",
+          "status": "historical",
+          "version": 1
+        }
+      ],
+      "ref": "docs/a.md#构建~0",
+      "quote": "",
+      "expect": {
+        "state": "resolved",
+        "entry_id": "e1",
+        "note": "精确命中（当前生效版本）"
+      }
+    },
+    {
+      "name": "historical_quote_at_same_anchor",
+      "entries": [
+        {
+          "id": "e1",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令为 make build。",
+          "quote_prefix": "构建命令为",
+          "quote_suffix": "make build。",
+          "status": "active",
+          "version": 2
+        },
+        {
+          "id": "e1-old",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令 make build",
+          "quote_prefix": "构建命令 make build",
+          "quote_suffix": "构建命令 make build",
+          "status": "historical",
+          "version": 1
+        }
+      ],
+      "ref": "docs/a.md#构建~0",
+      "quote": "构建命令 make build",
+      "expect": {
+        "state": "drifted",
+        "entry_id": "e1-old",
+        "note": "摘录命中历史版本，当前生效版本已更新"
+      }
+    },
+    {
+      "name": "current_quote_at_same_anchor",
+      "entries": [
+        {
+          "id": "e1",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令为 make build。",
+          "quote_prefix": "构建命令为",
+          "quote_suffix": "make build。",
+          "status": "active",
+          "version": 2
+        },
+        {
+          "id": "e1-old",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令 make build",
+          "quote_prefix": "构建命令 make build",
+          "quote_suffix": "构建命令 make build",
+          "status": "historical",
+          "version": 1
+        }
+      ],
+      "ref": "docs/a.md#构建~0",
+      "quote": "构建命令为",
+      "expect": {
+        "state": "resolved",
+        "entry_id": "e1",
+        "note": "精确命中"
+      }
+    },
+    {
+      "name": "content_changed",
+      "entries": [
+        {
+          "id": "e1",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令已改为 bazel build。",
+          "quote_prefix": "构建命令已改为",
+          "quote_suffix": "bazel build。",
+          "status": "active",
+          "version": 2
+        }
+      ],
+      "ref": "docs/a.md#构建~0",
+      "quote": "构建命令为 make build。",
+      "expect": {
+        "state": "drifted",
+        "entry_id": "e1",
+        "note": "摘录与正文不符（内容已变）"
+      }
+    },
+    {
+      "name": "block_moved",
+      "entries": [
+        {
+          "id": "e1",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令为 make build。",
+          "quote_prefix": "构建命令为",
+          "quote_suffix": "make build。",
+          "status": "active",
+          "version": 2
+        }
+      ],
+      "ref": "docs/a.md#构建~5",
+      "quote": "",
+      "expect": {
+        "state": "drifted",
+        "entry_id": "e1",
+        "note": "块序号 5→0 已重定位"
+      }
+    },
+    {
+      "name": "quote_relocated_to_adjacent_block",
+      "entries": [
+        {
+          "id": "e1",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令为 make build。",
+          "quote_prefix": "构建命令为",
+          "quote_suffix": "make build。",
+          "status": "active",
+          "version": 2
+        },
+        {
+          "id": "e2",
+          "path": "docs/a.md",
+          "section": "发布",
+          "block_idx": 1,
+          "text": "发布走 CI 流水线。",
+          "quote_prefix": "发布走",
+          "quote_suffix": "CI 流水线。",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "ref": "docs/a.md#不存在~9",
+      "quote": "发布走",
+      "expect": {
+        "state": "drifted",
+        "entry_id": "e2",
+        "note": "按摘录重定位到相邻块"
+      }
+    },
+    {
+      "name": "section_and_block_missing",
+      "entries": [
+        {
+          "id": "e1",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令为 make build。",
+          "quote_prefix": "构建命令为",
+          "quote_suffix": "make build。",
+          "status": "active",
+          "version": 2
+        }
+      ],
+      "ref": "docs/a.md#不存在~9",
+      "quote": "",
+      "expect": {
+        "state": "unresolved",
+        "entry_id": "",
+        "note": "路径存在但节/块/摘录均不符"
+      }
+    },
+    {
+      "name": "first_adjacent_match_wins",
+      "entries": [
+        {
+          "id": "anchor",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "new",
+          "quote_prefix": "new",
+          "quote_suffix": "new",
+          "status": "active",
+          "version": 2
+        },
+        {
+          "id": "first",
+          "path": "docs/a.md",
+          "section": "其他",
+          "block_idx": 1,
+          "text": "same quote",
+          "quote_prefix": "same quote",
+          "quote_suffix": "same quote",
+          "status": "active",
+          "version": 1
+        },
+        {
+          "id": "second",
+          "path": "docs/a.md",
+          "section": "另一节",
+          "block_idx": 2,
+          "text": "same quote",
+          "quote_prefix": "same quote",
+          "quote_suffix": "same quote",
+          "status": "active",
+          "version": 1
+        }
+      ],
+      "ref": "docs/a.md#构建~0",
+      "quote": "same quote",
+      "expect": {
+        "state": "drifted",
+        "entry_id": "first",
+        "note": "按摘录重定位到相邻块"
+      }
+    },
+    {
+      "name": "case_sensitive_quote",
+      "entries": [
+        {
+          "id": "e1",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令为 make build。",
+          "quote_prefix": "构建命令为",
+          "quote_suffix": "make build。",
+          "status": "active",
+          "version": 2
+        }
+      ],
+      "ref": "docs/a.md#构建~0",
+      "quote": "构建命令为 MAKE BUILD。",
+      "expect": {
+        "state": "drifted",
+        "entry_id": "e1",
+        "note": "摘录与正文不符（内容已变）"
+      }
+    },
+    {
+      "name": "whitespace_sensitive_quote",
+      "entries": [
+        {
+          "id": "e1",
+          "path": "docs/a.md",
+          "section": "构建",
+          "block_idx": 0,
+          "text": "构建命令为 make build。",
+          "quote_prefix": "构建命令为",
+          "quote_suffix": "make build。",
+          "status": "active",
+          "version": 2
+        }
+      ],
+      "ref": "docs/a.md#构建~0",
+      "quote": "构建命令为  make build。",
+      "expect": {
+        "state": "drifted",
+        "entry_id": "e1",
+        "note": "摘录与正文不符（内容已变）"
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+schema_version = "1"
+
+[deployment]
+# dev | staging | production. insecure_dev is rejected outside dev.
+environment = "dev"
+
+[auth]
+# insecure_dev | local_cert | mtls. Production and staging require mtls.
+mode = "insecure_dev"
+warning_acknowledged = true
+dev_warning = "insecure_dev is loopback-only and must never be used outside local development"
+
+[services.qaqd]
+listen = "127.0.0.1:18080"
+admin_listen = "127.0.0.1:19080"
+worker_target = "127.0.0.1:18081"
+index_target = "127.0.0.1:18082"
+
+[services.qaq_worker]
+listen = "127.0.0.1:18081"
+admin_listen = "127.0.0.1:19081"
+
+[services.qaq_index]
+listen = "127.0.0.1:18082"
+admin_listen = "127.0.0.1:19082"
+
+[tls]
+# Used by local_cert/mtls. Never commit private keys.
+ca_file = "./deploy/certs/ca.pem"
+qaqd_cert_file = "./deploy/certs/qaqd.pem"
+qaqd_key_file = "./deploy/certs/qaqd.key"
+qaq_worker_cert_file = "./deploy/certs/qaq-worker.pem"
+qaq_worker_key_file = "./deploy/certs/qaq-worker.key"
+qaq_index_cert_file = "./deploy/certs/qaq-index.pem"
+qaq_index_key_file = "./deploy/certs/qaq-index.key"
+server_name = "qaq.local"
+
+[storage]
+driver = "sqlite"
+path = "./var/qaq.db"
+busy_timeout_ms = 5000
+
+[snapshot]
+root = "./var/snapshots"
+
+[upload]
+root = "./var/uploads"
+session_ttl_seconds = 86400
+
+[embedding]
+# Development placeholder only; production must use an approved endpoint.
+base_url = "http://127.0.0.1:11434/v1"
+model = "deterministic-dev"
+dimension = 768
+timeout_ms = 30000
+
+[policy]
+profile_dir = "./deploy/profiles"
+default_profile = "default"
+merge_order = ["default", "tenant", "project"]
+tenant_profiles = { internal = "internal" }
+project_profiles = { "internal/project-example" = "project-example" }
+
+[knowledge_profile]
+profile_dir = "./deploy/knowledge-profiles"
+default_profile = "engineering_v1"
+tenant_profiles = {}
+project_profiles = {}
+
+[migration]
+# legacy | dual | new; project keys are tenant/project, scope keys are tenant:scope.
+default_mode = "legacy"
+tenant_modes = { internal = "dual" }
+project_modes = {}
+scope_modes = {}
+
+[legacy_sync]
+# Keep the compatibility adapter for exactly one release cycle.
+enabled = true
+compatibility_releases = 1
+
+[worker]
+concurrency = 4
+max_attempts = 5
+lease_seconds = 30
+retry_base_ms = 100
+retry_max_ms = 5000
+
+[index]
+# Model-independent: qaq-index never calls the embedding endpoint.
+max_load_concurrency = 1
+
+[observability]
+otel_endpoint = ""
+otel_timeout_ms = 10000
+trace_jsonl = "./var/traces.jsonl"
+pprof_enabled = false

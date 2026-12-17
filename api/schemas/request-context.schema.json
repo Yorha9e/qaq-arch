@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "request-context.schema.json",
+  "title": "QAQ request context",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tenant_id",
+    "actor_or_service_identity",
+    "request_id",
+    "trace_id",
+    "policy_id",
+    "policy_version",
+    "config_hash",
+    "project_id",
+    "org_id",
+    "schema_version"
+  ],
+  "properties": {
+    "tenant_id": {
+      "$ref": "common.schema.json#/$defs/TenantId"
+    },
+    "actor_or_service_identity": {
+      "$ref": "common.schema.json#/$defs/Identity"
+    },
+    "request_id": {
+      "$ref": "common.schema.json#/$defs/RequestId"
+    },
+    "trace_id": {
+      "$ref": "common.schema.json#/$defs/TraceId"
+    },
+    "policy_id": {
+      "$ref": "common.schema.json#/$defs/PolicyId"
+    },
+    "policy_version": {
+      "$ref": "common.schema.json#/$defs/PolicyVersion"
+    },
+    "config_hash": {
+      "$ref": "common.schema.json#/$defs/ConfigHash"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/ProjectId"
+    },
+    "org_id": {
+      "$ref": "common.schema.json#/$defs/OrgId"
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "knowledge_profile_id": {
+      "$ref": "common.schema.json#/$defs/KnowledgeProfileId"
+    },
+    "knowledge_profile_version": {
+      "$ref": "common.schema.json#/$defs/KnowledgeProfileVersion"
+    },
+    "knowledge_config_hash": {
+      "$ref": "common.schema.json#/$defs/KnowledgeConfigHash"
+    }
+  },
+  "$defs": {
+    "RequestContextInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "project_id",
+        "org_id",
+        "policy_id"
+      ],
+      "properties": {
+        "tenant_id": {
+          "$ref": "common.schema.json#/$defs/TenantId"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/ProjectId"
+        },
+        "org_id": {
+          "$ref": "common.schema.json#/$defs/OrgId"
+        },
+        "policy_id": {
+          "$ref": "common.schema.json#/$defs/PolicyId"
+        },
+        "request_id": {
+          "$ref": "common.schema.json#/$defs/RequestId"
+        },
+        "trace_id": {
+          "$ref": "common.schema.json#/$defs/TraceId"
+        }
+      },
+      "description": "Client may supply request_id/trace_id for compatibility. The server validates them and returns the authoritative span trace ID; a differing client trace ID is retained only in trace fields as client_trace_id."
+    }
+  }
+}

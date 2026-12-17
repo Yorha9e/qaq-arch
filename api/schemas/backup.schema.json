@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "backup.schema.json",
+  "title": "QAQ backup bundle manifest",
+  "description": "Manifest for a qaq.db, snapshots/, and uploads/ backup bundle. All paths are relative to the bundle root.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_at",
+    "mode",
+    "database",
+    "files",
+    "active_snapshots",
+    "total_bytes"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "online",
+        "offline"
+      ]
+    },
+    "database": {
+      "$ref": "#/$defs/Database"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ArtifactFile"
+      },
+      "description": "Snapshot and upload artifacts. The database is described separately and manifest.json is not self-hashed."
+    },
+    "active_snapshots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ActiveSnapshot"
+      }
+    },
+    "total_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sum of database.size and every files[].size; excludes manifest.json."
+    }
+  },
+  "$defs": {
+    "Sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "Database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "const": "qaq.db"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        }
+      }
+    },
+    "ArtifactFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(snapshots|uploads)/(?:[^/\\\\]+/)*[^/\\\\]+$",
+          "not": {
+            "pattern": "(^|/)\\.\\.(/|$)|(^|/)\\.(/|$)|//"
+          }
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        }
+      }
+    },
+    "ActiveSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "index_version",
+        "fact_seq",
+        "checksum",
+        "artifact_path",
+        "artifact_sha256"
+      ],
+      "properties": {
+        "tenant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "index_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fact_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checksum": {
+          "$ref": "#/$defs/Sha256",
+          "description": "SHA-256 recorded in snapshot_manifests and active_snapshots."
+        },
+        "artifact_path": {
+          "type": "string",
+          "pattern": "^snapshots/(?:[^/\\\\]+/)*[^/\\\\]+$",
+          "not": {
+            "pattern": "(^|/)\\.\\.(/|$)|(^|/)\\.(/|$)|//"
+          }
+        },
+        "artifact_sha256": {
+          "$ref": "#/$defs/Sha256"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,578 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evidence-bundle.schema.json",
+  "title": "QAQ evidence bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "trace_id",
+    "tenant_id",
+    "project_id",
+    "policy_id",
+    "policy_version",
+    "config_hash",
+    "index_version",
+    "evidence",
+    "citations",
+    "pool_size",
+    "folded"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "request_id": {
+      "$ref": "common.schema.json#/$defs/RequestId"
+    },
+    "trace_id": {
+      "$ref": "common.schema.json#/$defs/TraceId"
+    },
+    "tenant_id": {
+      "$ref": "common.schema.json#/$defs/TenantId"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/ProjectId"
+    },
+    "policy_id": {
+      "$ref": "common.schema.json#/$defs/PolicyId"
+    },
+    "policy_version": {
+      "$ref": "common.schema.json#/$defs/PolicyVersion"
+    },
+    "config_hash": {
+      "$ref": "common.schema.json#/$defs/ConfigHash"
+    },
+    "index_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Representative"
+      }
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "$ref": "citation-envelope.schema.json"
+      }
+    },
+    "pool_size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "folded": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "MatchedBy": {
+      "type": "string",
+      "enum": [
+        "dense",
+        "bm25",
+        "entity",
+        "title",
+        "time"
+      ]
+    },
+    "RawCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chunk_id",
+        "entry_id",
+        "evidence_id",
+        "rank",
+        "sim",
+        "rrf",
+        "bm25",
+        "matched_by",
+        "qualified",
+        "status",
+        "version",
+        "date",
+        "source_type",
+        "scope",
+        "project_id",
+        "tenant_id",
+        "source_ref",
+        "canonical_id",
+        "alias",
+        "folded_into",
+        "conflict",
+        "conflict_with",
+        "anchor_state"
+      ],
+      "properties": {
+        "chunk_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "entry_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sim": {
+          "type": "number"
+        },
+        "rrf": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bm25": {
+          "type": "number"
+        },
+        "matched_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MatchedBy"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "qualified": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending",
+            "historical",
+            "deprecated"
+          ],
+          "default": "active"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "formal",
+            "project_doc",
+            "meeting",
+            "chat"
+          ],
+          "default": "formal"
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/ProjectId"
+        },
+        "tenant_id": {
+          "$ref": "common.schema.json#/$defs/TenantId"
+        },
+        "source_ref": {
+          "$ref": "common.schema.json#/$defs/SourceRef"
+        },
+        "canonical_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "alias": {
+          "type": "boolean",
+          "default": false
+        },
+        "folded_into": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "conflict": {
+          "type": "boolean",
+          "default": false
+        },
+        "conflict_with": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "uniqueItems": true,
+          "default": []
+        },
+        "anchor_state": {
+          "type": "string",
+          "enum": [
+            "resolved",
+            "drifted",
+            "unresolved",
+            "unknown"
+          ]
+        }
+      },
+      "$comment": "Raw candidates never contain body text."
+    },
+    "Representative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chunk_id",
+        "entry_id",
+        "evidence_id",
+        "rank",
+        "text",
+        "text_truncated",
+        "text_sha256",
+        "fetch_handle",
+        "sim",
+        "rrf",
+        "bm25",
+        "matched_by",
+        "qualified",
+        "status",
+        "version",
+        "date",
+        "source_type",
+        "scope",
+        "project_id",
+        "tenant_id",
+        "source_ref",
+        "canonical_id",
+        "supersedes_id",
+        "alias",
+        "folded_into",
+        "conflict",
+        "conflict_with",
+        "anchor_state"
+      ],
+      "properties": {
+        "chunk_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "entry_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "type": "string"
+        },
+        "text_truncated": {
+          "type": "boolean",
+          "default": false
+        },
+        "text_sha256": {
+          "$ref": "common.schema.json#/$defs/Sha256"
+        },
+        "fetch_handle": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$"
+        },
+        "sim": {
+          "type": "number"
+        },
+        "rrf": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bm25": {
+          "type": "number"
+        },
+        "matched_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MatchedBy"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "qualified": {
+          "const": true,
+          "description": "Representatives are emitted only after the qaq-index qualification gate."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending",
+            "historical"
+          ],
+          "default": "active"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "formal",
+            "project_doc",
+            "meeting",
+            "chat"
+          ],
+          "default": "formal"
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/ProjectId"
+        },
+        "tenant_id": {
+          "$ref": "common.schema.json#/$defs/TenantId"
+        },
+        "source_ref": {
+          "$ref": "common.schema.json#/$defs/SourceRef"
+        },
+        "canonical_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "alias": {
+          "type": "boolean",
+          "default": false
+        },
+        "folded_into": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "conflict": {
+          "type": "boolean",
+          "default": false
+        },
+        "conflict_with": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "uniqueItems": true,
+          "default": []
+        },
+        "anchor_state": {
+          "type": "string",
+          "enum": [
+            "resolved",
+            "drifted",
+            "unknown"
+          ],
+          "description": "Unresolved anchors are excluded from representatives."
+        },
+        "document_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "description": "Stable current document ID; prefer this over chunk version for document fetch."
+        },
+        "current_document_version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Current normalized document version, which may be newer than the chunk version."
+        },
+        "supersedes_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      }
+    },
+    "EntryView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tenant_id",
+        "path",
+        "section",
+        "block_idx",
+        "text",
+        "scope",
+        "project_id",
+        "status",
+        "source_type",
+        "version",
+        "supersedes_id",
+        "source_ref",
+        "date",
+        "content_hash"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "tenant_id": {
+          "$ref": "common.schema.json#/$defs/TenantId"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section": {
+          "type": "string"
+        },
+        "block_idx": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/ProjectId"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending",
+            "historical",
+            "deprecated"
+          ],
+          "default": "active"
+        },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "formal",
+            "project_doc",
+            "meeting",
+            "chat"
+          ],
+          "default": "formal"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "supersedes_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "source_ref": {
+          "$ref": "common.schema.json#/$defs/SourceRef"
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "content_hash": {
+          "$ref": "common.schema.json#/$defs/Sha256"
+        }
+      }
+    },
+    "SearchResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "context",
+        "index_version",
+        "policy_version",
+        "snapshot_fact_seq",
+        "pool_size",
+        "folded",
+        "raw_candidates",
+        "representatives",
+        "evidence_bundle"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "common.schema.json#/$defs/SchemaVersion"
+        },
+        "context": {
+          "$ref": "request-context.schema.json"
+        },
+        "index_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "policy_version": {
+          "$ref": "common.schema.json#/$defs/PolicyVersion"
+        },
+        "snapshot_fact_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pool_size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "folded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "raw_candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RawCandidate"
+          }
+        },
+        "representatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Representative"
+          }
+        },
+        "evidence_bundle": {
+          "$ref": "#"
+        }
+      }
+    }
+  }
+}

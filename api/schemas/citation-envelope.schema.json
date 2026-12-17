@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "citation-envelope.schema.json",
+  "title": "QAQ citation envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "citation_id",
+    "tenant_id",
+    "project_id",
+    "entry_id",
+    "chunk_id",
+    "evidence_id",
+    "source_ref",
+    "version",
+    "content_hash",
+    "quote_hash"
+  ],
+  "properties": {
+    "citation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,191}$",
+      "description": "Stable identifier derived from tenant, entry, version, source_ref, and quote hash."
+    },
+    "tenant_id": {
+      "$ref": "common.schema.json#/$defs/TenantId"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/ProjectId"
+    },
+    "entry_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "chunk_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "source_ref": {
+      "$ref": "common.schema.json#/$defs/SourceRef"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "content_hash": {
+      "$ref": "common.schema.json#/$defs/Sha256"
+    },
+    "quote_hash": {
+      "$ref": "common.schema.json#/$defs/Sha256"
+    }
+  }
+}

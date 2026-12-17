@@ -1,0 +1,899 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job.schema.json",
+  "title": "QAQ asynchronous job contract",
+  "$ref": "#/$defs/JobStatus",
+  "$defs": {
+    "JobType": {
+      "type": "string",
+      "enum": [
+        "ingest",
+        "feedback",
+        "regression",
+        "rollback",
+        "entry_upsert",
+        "entry_edit",
+        "upload_commit",
+        "snapshot_rollback"
+      ]
+    },
+    "JobState": {
+      "type": "string",
+      "enum": [
+        "created",
+        "uploading",
+        "uploaded",
+        "committed",
+        "validating",
+        "ingesting",
+        "indexing",
+        "succeeded",
+        "failed",
+        "partial",
+        "cancelled"
+      ]
+    },
+    "JobStage": {
+      "type": "string",
+      "enum": [
+        "created",
+        "uploading",
+        "uploaded",
+        "committed",
+        "validating",
+        "ingesting",
+        "indexing",
+        "succeeded",
+        "failed",
+        "partial",
+        "cancelled",
+        "dead_letter"
+      ]
+    },
+    "TargetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref"
+      ],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entry_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "content_hash": {
+          "$ref": "common.schema.json#/$defs/Sha256"
+        },
+        "entry_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/ProjectId"
+        }
+      }
+    },
+    "FeedbackMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "FeedbackMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "questions",
+        "gt",
+        "current_recall",
+        "machine_ok",
+        "a0",
+        "a3",
+        "a4",
+        "cross_talk",
+        "out_domain",
+        "noise",
+        "in_place_unused"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "qaq-gate-metrics-v2",
+            "qaq-gate-metrics-v3"
+          ]
+        },
+        "questions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gt": {
+          "$ref": "#/$defs/FeedbackMetric"
+        },
+        "current_recall": {
+          "$ref": "#/$defs/FeedbackMetric"
+        },
+        "machine_ok": {
+          "$ref": "#/$defs/FeedbackMetric"
+        },
+        "a0": {
+          "$ref": "#/$defs/FeedbackMetric"
+        },
+        "a3": {
+          "$ref": "#/$defs/FeedbackMetric"
+        },
+        "a4": {
+          "$ref": "#/$defs/FeedbackMetric"
+        },
+        "cross_talk": {
+          "$ref": "#/$defs/FeedbackMetric"
+        },
+        "out_domain": {
+          "$ref": "#/$defs/FeedbackMetric"
+        },
+        "noise": {
+          "$ref": "#/$defs/FeedbackMetric"
+        },
+        "in_place_unused": {
+          "$ref": "#/$defs/FeedbackMetric"
+        }
+      }
+    },
+    "IngestJobPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "format",
+        "content",
+        "scope",
+        "project_id",
+        "source_type"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "md",
+            "text",
+            "structured"
+          ]
+        },
+        "content": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/ProjectId"
+        },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "formal",
+            "project_doc",
+            "meeting",
+            "chat"
+          ]
+        }
+      }
+    },
+    "FeedbackJobPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_id",
+        "type",
+        "content"
+      ],
+      "properties": {
+        "trace_id": {
+          "$ref": "common.schema.json#/$defs/TraceId"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "up",
+            "down",
+            "correction",
+            "gap",
+            "confirm"
+          ]
+        },
+        "content": {
+          "type": "string"
+        },
+        "correlation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "target_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TargetRef"
+          }
+        },
+        "entity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fact_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feedback_scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "expected_action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "correction_content": {
+          "type": "string"
+        },
+        "correction_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string"
+        },
+        "expected_entry_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_state_version": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "RegressionJobPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "state_version",
+        "baseline",
+        "candidate",
+        "core_diff_count"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "baseline": {
+          "$ref": "#/$defs/FeedbackMetrics"
+        },
+        "candidate": {
+          "$ref": "#/$defs/FeedbackMetrics"
+        },
+        "core_diff_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "RollbackJobPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "to_version"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "to_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string"
+        },
+        "expected_state_version": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "EntryWrite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "section",
+        "block_idx",
+        "text",
+        "scope",
+        "project_id",
+        "status",
+        "source_type",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section": {
+          "type": "string"
+        },
+        "block_idx": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "project_id": {
+          "$ref": "common.schema.json#/$defs/ProjectId"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending"
+          ]
+        },
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "formal",
+            "project_doc",
+            "meeting",
+            "chat"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "supersedes_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "alias_of": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "conflict_with": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          }
+        },
+        "source_ref": {
+          "$ref": "common.schema.json#/$defs/SourceRef"
+        }
+      }
+    },
+    "EntryUpsertJobPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry"
+      ],
+      "properties": {
+        "entry": {
+          "$ref": "#/$defs/EntryWrite"
+        }
+      }
+    },
+    "EntryEditJobPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "entry"
+      ],
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "entry": {
+          "$ref": "#/$defs/EntryWrite"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "UploadCommitJobPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upload_id",
+        "manifest_sha256"
+      ],
+      "properties": {
+        "upload_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "manifest_sha256": {
+          "$ref": "common.schema.json#/$defs/Sha256"
+        }
+      }
+    },
+    "JobPayload": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/IngestJobPayload"
+        },
+        {
+          "$ref": "#/$defs/FeedbackJobPayload"
+        },
+        {
+          "$ref": "#/$defs/RegressionJobPayload"
+        },
+        {
+          "$ref": "#/$defs/RollbackJobPayload"
+        },
+        {
+          "$ref": "#/$defs/EntryUpsertJobPayload"
+        },
+        {
+          "$ref": "#/$defs/EntryEditJobPayload"
+        },
+        {
+          "$ref": "#/$defs/UploadCommitJobPayload"
+        }
+      ]
+    },
+    "CreateJobRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "context",
+        "job_type",
+        "idempotency_key",
+        "payload",
+        "wait",
+        "deadline"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "common.schema.json#/$defs/SchemaVersion"
+        },
+        "context": {
+          "$ref": "request-context.schema.json"
+        },
+        "job_type": {
+          "$ref": "#/$defs/JobType"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "payload": {
+          "$ref": "#/$defs/JobPayload"
+        },
+        "wait": {
+          "type": "boolean",
+          "default": false,
+          "description": "Only legacy synchronous adapters may set wait=true."
+        },
+        "deadline": {
+          "$ref": "common.schema.json#/$defs/DateTime"
+        },
+        "expected_state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_entry_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_seq": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "job_type": {
+                "const": "ingest"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/IngestJobPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "job_type": {
+                "const": "feedback"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/FeedbackJobPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "job_type": {
+                "const": "regression"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/RegressionJobPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "job_type": {
+                "const": "rollback"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/RollbackJobPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "job_type": {
+                "const": "entry_upsert"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/EntryUpsertJobPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "job_type": {
+                "const": "entry_edit"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/EntryEditJobPayload"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "job_type": {
+                "const": "upload_commit"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "payload": {
+                "$ref": "#/$defs/UploadCommitJobPayload"
+              }
+            }
+          }
+        }
+      ],
+      "$comment": "Idempotency scope is (tenant_id, actor_or_service_identity, job_type, idempotency_key)."
+    },
+    "CancelJobRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "context",
+        "job_id"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "common.schema.json#/$defs/SchemaVersion"
+        },
+        "context": {
+          "$ref": "request-context.schema.json"
+        },
+        "job_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "JobResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "entry_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          }
+        },
+        "chunk_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "event_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state_hash": {
+          "$ref": "common.schema.json#/$defs/Sha256"
+        },
+        "derived_from_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "idempotent": {
+          "type": "boolean",
+          "default": false
+        },
+        "active_index_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "previous_active_index_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "fact_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "superseded": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          }
+        },
+        "applied": {
+          "type": "boolean"
+        },
+        "applied_to_runtime": {
+          "type": "boolean"
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cache_epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalidation_required": {
+          "type": "boolean"
+        },
+        "shadow_validated": {
+          "type": "boolean"
+        },
+        "scope": {
+          "$ref": "common.schema.json#/$defs/Scope"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rollback_to": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "upload_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "manifest_sha256": {
+          "$ref": "common.schema.json#/$defs/Sha256"
+        }
+      }
+    },
+    "JobStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "context",
+        "job_type",
+        "status",
+        "stage",
+        "attempts",
+        "last_error",
+        "result",
+        "result_ref",
+        "fact_seq",
+        "index_version",
+        "state_version",
+        "created_at",
+        "updated_at",
+        "finished_at"
+      ],
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "context": {
+          "$ref": "request-context.schema.json"
+        },
+        "job_type": {
+          "$ref": "#/$defs/JobType"
+        },
+        "status": {
+          "$ref": "#/$defs/JobState"
+        },
+        "stage": {
+          "$ref": "#/$defs/JobStage"
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "last_error": {
+          "anyOf": [
+            {
+              "$ref": "error-envelope.schema.json#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,255}$"
+        },
+        "fact_seq": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "index_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "state_version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "created_at": {
+          "$ref": "common.schema.json#/$defs/DateTime"
+        },
+        "updated_at": {
+          "$ref": "common.schema.json#/$defs/DateTime"
+        },
+        "finished_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "$comment": "Non-upload jobs start at committed or validating. Ingest succeeds only after the corresponding index snapshot is active."
+    }
+  }
+}

@@ -1,0 +1,2200 @@
+{
+  "schema_version": 1,
+  "source": "qaq-agent",
+  "cases": [
+    {
+      "name": "credit_default_params",
+      "op": "credit.default_params",
+      "input": {},
+      "want": {
+        "WFresh": 0.3,
+        "WAuth": 0.3,
+        "WScope": 0.25,
+        "WAnchor": 0.15,
+        "PenaltyConflict": 0.3,
+        "AlphaSim": 0.6,
+        "BetaCredit": 0.4,
+        "BandAnswer": 0.75,
+        "BandCaveat": 0.5,
+        "BandClarify": 0.3,
+        "AnswerWMax": 0.4,
+        "AnswerWMean": 0.4,
+        "AnswerWCount": 0.2,
+        "AnswerPenaltyConflict": 0.3
+      }
+    },
+    {
+      "name": "credit_evidence_all_signals",
+      "op": "credit.evidence",
+      "input": {
+        "signal": {
+          "Fresh": 1,
+          "Auth": 1,
+          "ScopeFit": 1,
+          "Anchor": 1,
+          "Conflict": 0
+        }
+      },
+      "want": 1
+    },
+    {
+      "name": "credit_evidence_conflict",
+      "op": "credit.evidence",
+      "input": {
+        "signal": {
+          "Fresh": 1,
+          "Auth": 1,
+          "ScopeFit": 1,
+          "Anchor": 1,
+          "Conflict": 1
+        }
+      },
+      "want": 0.7
+    },
+    {
+      "name": "credit_evidence_mixed",
+      "op": "credit.evidence",
+      "input": {
+        "signal": {
+          "Fresh": 0.6,
+          "Auth": 0.9,
+          "ScopeFit": 1,
+          "Anchor": 1,
+          "Conflict": 0
+        }
+      },
+      "want": 0.85
+    },
+    {
+      "name": "credit_evidence_historical_chat_neighbor_drifted",
+      "op": "credit.evidence",
+      "input": {
+        "signal": {
+          "Fresh": 0.25,
+          "Auth": 0.5,
+          "ScopeFit": 0.4,
+          "Anchor": 0.6,
+          "Conflict": 0
+        }
+      },
+      "want": 0.4149999999999999
+    },
+    {
+      "name": "credit_evidence_lower_clip",
+      "op": "credit.evidence",
+      "input": {
+        "signal": {
+          "Fresh": 0,
+          "Auth": 0,
+          "ScopeFit": 0,
+          "Anchor": 0,
+          "Conflict": 1
+        }
+      },
+      "want": 0
+    },
+    {
+      "name": "credit_evidence_upper_clip",
+      "op": "credit.evidence",
+      "input": {
+        "signal": {
+          "Fresh": 2,
+          "Auth": 2,
+          "ScopeFit": 2,
+          "Anchor": 2,
+          "Conflict": 0
+        }
+      },
+      "want": 1
+    },
+    {
+      "name": "credit_evidence_partial_params_defaults",
+      "op": "credit.evidence",
+      "input": {
+        "signal": {
+          "Fresh": 1,
+          "Auth": 1,
+          "ScopeFit": 1,
+          "Anchor": 1,
+          "Conflict": 0
+        },
+        "params": {
+          "WFresh": 0.1,
+          "WAuth": 0,
+          "WScope": 0,
+          "WAnchor": 0,
+          "PenaltyConflict": 0,
+          "AlphaSim": 0,
+          "BetaCredit": 0,
+          "BandAnswer": 0,
+          "BandCaveat": 0,
+          "BandClarify": 0,
+          "AnswerWMax": 0,
+          "AnswerWMean": 0,
+          "AnswerWCount": 0,
+          "AnswerPenaltyConflict": 0
+        }
+      },
+      "want": 0.8
+    },
+    {
+      "name": "credit_evidence_custom_params",
+      "op": "credit.evidence",
+      "input": {
+        "signal": {
+          "Fresh": 0.5,
+          "Auth": 0.25,
+          "ScopeFit": 0.75,
+          "Anchor": 1,
+          "Conflict": 1
+        },
+        "params": {
+          "WFresh": 0.2,
+          "WAuth": 0.1,
+          "WScope": 0.4,
+          "WAnchor": 0.3,
+          "PenaltyConflict": 0.5,
+          "AlphaSim": 0,
+          "BetaCredit": 0,
+          "BandAnswer": 0,
+          "BandCaveat": 0,
+          "BandClarify": 0,
+          "AnswerWMax": 0,
+          "AnswerWMean": 0,
+          "AnswerWCount": 0,
+          "AnswerPenaltyConflict": 0
+        }
+      },
+      "want": 0.2250000000000001
+    },
+    {
+      "name": "credit_answer_three",
+      "op": "credit.answer",
+      "input": {
+        "gate": 1,
+        "credits": [
+          1,
+          1,
+          1
+        ],
+        "conflict_flag": false
+      },
+      "want": 1
+    },
+    {
+      "name": "credit_answer_gate_zero",
+      "op": "credit.answer",
+      "input": {
+        "gate": 0,
+        "credits": [
+          1,
+          1,
+          1
+        ],
+        "conflict_flag": false
+      },
+      "want": 0
+    },
+    {
+      "name": "credit_answer_single",
+      "op": "credit.answer",
+      "input": {
+        "gate": 1,
+        "credits": [
+          0.5
+        ],
+        "conflict_flag": false
+      },
+      "want": 0.4666666666666667
+    },
+    {
+      "name": "credit_answer_conflict",
+      "op": "credit.answer",
+      "input": {
+        "gate": 1,
+        "credits": [
+          1,
+          1,
+          1
+        ],
+        "conflict_flag": true
+      },
+      "want": 0.7
+    },
+    {
+      "name": "credit_answer_empty",
+      "op": "credit.answer",
+      "input": {
+        "gate": 1,
+        "credits": null,
+        "conflict_flag": false
+      },
+      "want": 0
+    },
+    {
+      "name": "credit_answer_empty_conflict",
+      "op": "credit.answer",
+      "input": {
+        "gate": 1,
+        "credits": null,
+        "conflict_flag": true
+      },
+      "want": -0.3
+    },
+    {
+      "name": "credit_answer_gate_zero_conflict",
+      "op": "credit.answer",
+      "input": {
+        "gate": 0,
+        "credits": null,
+        "conflict_flag": true
+      },
+      "want": -0.3
+    },
+    {
+      "name": "credit_answer_custom_params",
+      "op": "credit.answer",
+      "input": {
+        "gate": 1,
+        "credits": [
+          1,
+          0.5,
+          0
+        ],
+        "conflict_flag": true,
+        "params": {
+          "WFresh": 0,
+          "WAuth": 0,
+          "WScope": 0,
+          "WAnchor": 0,
+          "PenaltyConflict": 0,
+          "AlphaSim": 0,
+          "BetaCredit": 0,
+          "BandAnswer": 0,
+          "BandCaveat": 0,
+          "BandClarify": 0,
+          "AnswerWMax": 0.5,
+          "AnswerWMean": 0.3,
+          "AnswerWCount": 0.1,
+          "AnswerPenaltyConflict": 0.2
+        }
+      },
+      "want": 0.55
+    },
+    {
+      "name": "credit_normalize_empty",
+      "op": "credit.normalize_sims",
+      "input": [],
+      "want": null
+    },
+    {
+      "name": "credit_normalize_normal",
+      "op": "credit.normalize_sims",
+      "input": [
+        0.2,
+        0.5,
+        0.8
+      ],
+      "want": [
+        0,
+        0.4999999999999999,
+        1
+      ]
+    },
+    {
+      "name": "credit_normalize_equal",
+      "op": "credit.normalize_sims",
+      "input": [
+        0.7,
+        0.7,
+        0.7
+      ],
+      "want": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "credit_normalize_near_equal",
+      "op": "credit.normalize_sims",
+      "input": [
+        0.5,
+        0.5000000000005
+      ],
+      "want": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "credit_normalize_negative",
+      "op": "credit.normalize_sims",
+      "input": [
+        -2,
+        -1,
+        0
+      ],
+      "want": [
+        0,
+        0.5,
+        1
+      ]
+    },
+    {
+      "name": "credit_normalize_unsorted",
+      "op": "credit.normalize_sims",
+      "input": [
+        0.8,
+        0.2,
+        0.5
+      ],
+      "want": [
+        1,
+        0,
+        0.4999999999999999
+      ]
+    },
+    {
+      "name": "credit_fuse_default",
+      "op": "credit.fuse",
+      "input": {
+        "norm_sim": 0.5,
+        "credit": 0.8
+      },
+      "want": 0.6200000000000001
+    },
+    {
+      "name": "credit_fuse_custom",
+      "op": "credit.fuse",
+      "input": {
+        "norm_sim": 0.25,
+        "credit": 0.75,
+        "params": {
+          "WFresh": 0,
+          "WAuth": 0,
+          "WScope": 0,
+          "WAnchor": 0,
+          "PenaltyConflict": 0,
+          "AlphaSim": 0.7,
+          "BetaCredit": 0.2,
+          "BandAnswer": 0,
+          "BandCaveat": 0,
+          "BandClarify": 0,
+          "AnswerWMax": 0,
+          "AnswerWMean": 0,
+          "AnswerWCount": 0,
+          "AnswerPenaltyConflict": 0
+        }
+      },
+      "want": 0.325
+    },
+    {
+      "name": "credit_trigger_gate_first",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 0,
+        "answer_credit": 0.9,
+        "conflict_flag": true,
+        "num_evidence": 0
+      },
+      "want": {
+        "Action": "A2",
+        "Reason": "attribution_gate=0：归属未确认，先澄清项目",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_trigger_conflict",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 1,
+        "answer_credit": 0.9,
+        "conflict_flag": true,
+        "num_evidence": 3
+      },
+      "want": {
+        "Action": "A3",
+        "Reason": "引用证据间存在未消解冲突：双面呈现求确认",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_trigger_zero_evidence",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 1,
+        "answer_credit": 0.9,
+        "conflict_flag": false,
+        "num_evidence": 0
+      },
+      "want": {
+        "Action": "A4",
+        "Reason": "零合格证据或 answer_credit=0.900\u003c0.30：fail-closed",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_trigger_below_clarify",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 1,
+        "answer_credit": 0.2,
+        "conflict_flag": false,
+        "num_evidence": 3
+      },
+      "want": {
+        "Action": "A4",
+        "Reason": "零合格证据或 answer_credit=0.200\u003c0.30：fail-closed",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_trigger_clarify_boundary",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 1,
+        "answer_credit": 0.3,
+        "conflict_flag": false,
+        "num_evidence": 3
+      },
+      "want": {
+        "Action": "A2",
+        "Reason": "answer_credit=0.300∈[0.30,0.50)：目标式澄清",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_trigger_clarify",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 1,
+        "answer_credit": 0.4,
+        "conflict_flag": false,
+        "num_evidence": 3
+      },
+      "want": {
+        "Action": "A2",
+        "Reason": "answer_credit=0.400∈[0.30,0.50)：目标式澄清",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_trigger_caveat_boundary",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 1,
+        "answer_credit": 0.5,
+        "conflict_flag": false,
+        "num_evidence": 3
+      },
+      "want": {
+        "Action": "A1",
+        "Reason": "answer_credit=0.500∈[0.50,0.75)：带保留+补检索",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_trigger_caveat",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 1,
+        "answer_credit": 0.6,
+        "conflict_flag": false,
+        "num_evidence": 3
+      },
+      "want": {
+        "Action": "A1",
+        "Reason": "answer_credit=0.600∈[0.50,0.75)：带保留+补检索",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_trigger_answer_boundary",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 1,
+        "answer_credit": 0.75,
+        "conflict_flag": false,
+        "num_evidence": 3
+      },
+      "want": {
+        "Action": "A0",
+        "Reason": "answer_credit=0.750≥0.75：直接作答",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_trigger_answer",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 1,
+        "answer_credit": 0.8,
+        "conflict_flag": false,
+        "num_evidence": 3
+      },
+      "want": {
+        "Action": "A0",
+        "Reason": "answer_credit=0.800≥0.75：直接作答",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_trigger_custom_bands",
+      "op": "credit.trigger",
+      "input": {
+        "gate": 1,
+        "answer_credit": 0.8,
+        "conflict_flag": false,
+        "num_evidence": 3,
+        "params": {
+          "WFresh": 0,
+          "WAuth": 0,
+          "WScope": 0,
+          "WAnchor": 0,
+          "PenaltyConflict": 0,
+          "AlphaSim": 0,
+          "BetaCredit": 0,
+          "BandAnswer": 0.9,
+          "BandCaveat": 0.7,
+          "BandClarify": 0.4,
+          "AnswerWMax": 0,
+          "AnswerWMean": 0,
+          "AnswerWCount": 0,
+          "AnswerPenaltyConflict": 0
+        }
+      },
+      "want": {
+        "Action": "A1",
+        "Reason": "answer_credit=0.800∈[0.70,0.90)：带保留+补检索",
+        "LowestSignal": ""
+      }
+    },
+    {
+      "name": "credit_lowest_empty",
+      "op": "credit.lowest_signal",
+      "input": null,
+      "want": "evidence"
+    },
+    {
+      "name": "credit_lowest_anchor",
+      "op": "credit.lowest_signal",
+      "input": [
+        {
+          "Fresh": 1,
+          "Auth": 1,
+          "ScopeFit": 1,
+          "Anchor": 1,
+          "Conflict": 0
+        },
+        {
+          "Fresh": 1,
+          "Auth": 1,
+          "ScopeFit": 1,
+          "Anchor": 0.2,
+          "Conflict": 0
+        }
+      ],
+      "want": "anchor"
+    },
+    {
+      "name": "credit_lowest_fresh",
+      "op": "credit.lowest_signal",
+      "input": [
+        {
+          "Fresh": 0.1,
+          "Auth": 0.2,
+          "ScopeFit": 0.3,
+          "Anchor": 0.4,
+          "Conflict": 0
+        }
+      ],
+      "want": "fresh"
+    },
+    {
+      "name": "credit_lowest_tie_order",
+      "op": "credit.lowest_signal",
+      "input": [
+        {
+          "Fresh": 0.1,
+          "Auth": 0.1,
+          "ScopeFit": 0.1,
+          "Anchor": 0.1,
+          "Conflict": 0
+        }
+      ],
+      "want": "fresh"
+    },
+    {
+      "name": "credit_lowest_above_initial_threshold",
+      "op": "credit.lowest_signal",
+      "input": [
+        {
+          "Fresh": 3,
+          "Auth": 3,
+          "ScopeFit": 3,
+          "Anchor": 3,
+          "Conflict": 0
+        }
+      ],
+      "want": ""
+    },
+    {
+      "name": "signals_auth_formal",
+      "op": "signals.auth",
+      "input": {
+        "source_type": "formal",
+        "alias": false
+      },
+      "want": 1
+    },
+    {
+      "name": "signals_auth_project_doc",
+      "op": "signals.auth",
+      "input": {
+        "source_type": "project_doc",
+        "alias": false
+      },
+      "want": 0.9
+    },
+    {
+      "name": "signals_auth_meeting",
+      "op": "signals.auth",
+      "input": {
+        "source_type": "meeting",
+        "alias": false
+      },
+      "want": 0.7
+    },
+    {
+      "name": "signals_auth_chat",
+      "op": "signals.auth",
+      "input": {
+        "source_type": "chat",
+        "alias": false
+      },
+      "want": 0.5
+    },
+    {
+      "name": "signals_auth_alias",
+      "op": "signals.auth",
+      "input": {
+        "source_type": "meeting",
+        "alias": true
+      },
+      "want": 0.63
+    },
+    {
+      "name": "signals_auth_unknown",
+      "op": "signals.auth",
+      "input": {
+        "source_type": "unknown",
+        "alias": false
+      },
+      "want": 0.5
+    },
+    {
+      "name": "signals_auth_case_sensitive",
+      "op": "signals.auth",
+      "input": {
+        "source_type": "FORMAL",
+        "alias": false
+      },
+      "want": 0.5
+    },
+    {
+      "name": "signals_fresh_active",
+      "op": "signals.fresh",
+      "input": "active",
+      "want": 1
+    },
+    {
+      "name": "signals_fresh_pending",
+      "op": "signals.fresh",
+      "input": "pending",
+      "want": 0.6
+    },
+    {
+      "name": "signals_fresh_historical",
+      "op": "signals.fresh",
+      "input": "historical",
+      "want": 0.25
+    },
+    {
+      "name": "signals_fresh_deprecated",
+      "op": "signals.fresh",
+      "input": "deprecated",
+      "want": 0
+    },
+    {
+      "name": "signals_fresh_unknown",
+      "op": "signals.fresh",
+      "input": "unknown",
+      "want": 0.6
+    },
+    {
+      "name": "signals_fresh_ACTIVE",
+      "op": "signals.fresh",
+      "input": "ACTIVE",
+      "want": 0.6
+    },
+    {
+      "name": "signals_anchor_resolved",
+      "op": "signals.anchor",
+      "input": "resolved",
+      "want": 1
+    },
+    {
+      "name": "signals_anchor_drifted",
+      "op": "signals.anchor",
+      "input": "drifted",
+      "want": 0.6
+    },
+    {
+      "name": "signals_anchor_unknown",
+      "op": "signals.anchor",
+      "input": "unknown",
+      "want": 0.6
+    },
+    {
+      "name": "signals_anchor_unresolved",
+      "op": "signals.anchor",
+      "input": "unresolved",
+      "want": 0
+    },
+    {
+      "name": "signals_anchor_invalid",
+      "op": "signals.anchor",
+      "input": "invalid",
+      "want": 0
+    },
+    {
+      "name": "signals_scope_projects_exact",
+      "op": "signals.scope_projects",
+      "input": {
+        "entry_scope": "project:jira",
+        "projects": [
+          "github",
+          "jira"
+        ]
+      },
+      "want": 1
+    },
+    {
+      "name": "signals_scope_projects_other_project",
+      "op": "signals.scope_projects",
+      "input": {
+        "entry_scope": "project:linear",
+        "projects": [
+          "github",
+          "jira"
+        ]
+      },
+      "want": 0.4
+    },
+    {
+      "name": "signals_scope_projects_global",
+      "op": "signals.scope_projects",
+      "input": {
+        "entry_scope": "global",
+        "projects": [
+          "github"
+        ]
+      },
+      "want": 0.7
+    },
+    {
+      "name": "signals_scope_projects_empty_projects",
+      "op": "signals.scope_projects",
+      "input": {
+        "entry_scope": "project:jira",
+        "projects": null
+      },
+      "want": 0.4
+    },
+    {
+      "name": "signals_scope_projects_org",
+      "op": "signals.scope_projects",
+      "input": {
+        "entry_scope": "org:platform",
+        "projects": [
+          "platform"
+        ]
+      },
+      "want": 0.4
+    },
+    {
+      "name": "signals_scope_exact",
+      "op": "signals.scope",
+      "input": {
+        "entry_scope": "project:alpha",
+        "query_project": "alpha"
+      },
+      "want": 1
+    },
+    {
+      "name": "signals_scope_global",
+      "op": "signals.scope",
+      "input": {
+        "entry_scope": "global",
+        "query_project": "alpha"
+      },
+      "want": 0.7
+    },
+    {
+      "name": "signals_scope_empty_query",
+      "op": "signals.scope",
+      "input": {
+        "entry_scope": "project:",
+        "query_project": ""
+      },
+      "want": 1
+    },
+    {
+      "name": "signals_parse_qual_mode_",
+      "op": "signals.parse_qual_mode",
+      "input": "",
+      "want": {
+        "mode": "legacy",
+        "error": ""
+      }
+    },
+    {
+      "name": "signals_parse_qual_mode_legacy",
+      "op": "signals.parse_qual_mode",
+      "input": "legacy",
+      "want": {
+        "mode": "legacy",
+        "error": ""
+      }
+    },
+    {
+      "name": "signals_parse_qual_mode_ BETA ",
+      "op": "signals.parse_qual_mode",
+      "input": " BETA ",
+      "want": {
+        "mode": "beta",
+        "error": ""
+      }
+    },
+    {
+      "name": "signals_parse_qual_mode_weird",
+      "op": "signals.parse_qual_mode",
+      "input": "weird",
+      "want": {
+        "mode": "",
+        "error": "signals: unknown qualification mode \"weird\" (want legacy|beta)"
+      }
+    },
+    {
+      "name": "signals_qualified_beta_service_true",
+      "op": "signals.qualified",
+      "input": {
+        "sim": 0.4,
+        "min_sim": 0.55,
+        "matched_by": [
+          "entity"
+        ],
+        "qualified": true,
+        "mode": "beta"
+      },
+      "want": true
+    },
+    {
+      "name": "signals_qualified_beta_service_false",
+      "op": "signals.qualified",
+      "input": {
+        "sim": 0.9,
+        "min_sim": 0.55,
+        "matched_by": [
+          "dense"
+        ],
+        "qualified": false,
+        "mode": "beta"
+      },
+      "want": false
+    },
+    {
+      "name": "signals_qualified_beta_fallback_below",
+      "op": "signals.qualified",
+      "input": {
+        "sim": 0.4,
+        "min_sim": 0.55,
+        "matched_by": null,
+        "qualified": false,
+        "mode": "beta"
+      },
+      "want": false
+    },
+    {
+      "name": "signals_qualified_beta_fallback_boundary",
+      "op": "signals.qualified",
+      "input": {
+        "sim": 0.55,
+        "min_sim": 0.55,
+        "matched_by": null,
+        "qualified": false,
+        "mode": "beta"
+      },
+      "want": true
+    },
+    {
+      "name": "signals_qualified_legacy_raw",
+      "op": "signals.qualified",
+      "input": {
+        "sim": 0.9,
+        "min_sim": 0.55,
+        "matched_by": [
+          "dense"
+        ],
+        "qualified": false,
+        "mode": "legacy"
+      },
+      "want": true
+    },
+    {
+      "name": "signals_qualified_unknown_mode_raw",
+      "op": "signals.qualified",
+      "input": {
+        "sim": 0.9,
+        "min_sim": 0.55,
+        "matched_by": [
+          "dense"
+        ],
+        "qualified": false,
+        "mode": "unknown"
+      },
+      "want": true
+    },
+    {
+      "name": "liveness_intent_",
+      "op": "liveness.is_current_intent",
+      "input": "",
+      "want": true
+    },
+    {
+      "name": "liveness_intent_现在这个配置项是什么",
+      "op": "liveness.is_current_intent",
+      "input": "现在这个配置项是什么",
+      "want": true
+    },
+    {
+      "name": "liveness_intent_历史版本是怎么实现的",
+      "op": "liveness.is_current_intent",
+      "input": "历史版本是怎么实现的",
+      "want": false
+    },
+    {
+      "name": "liveness_intent_旧版和新版有什么区别",
+      "op": "liveness.is_current_intent",
+      "input": "旧版和新版有什么区别",
+      "want": true
+    },
+    {
+      "name": "liveness_intent_对比旧版本的发布流程",
+      "op": "liveness.is_current_intent",
+      "input": "对比旧版本的发布流程",
+      "want": false
+    },
+    {
+      "name": "liveness_intent_旧版本相比现在有什么不同",
+      "op": "liveness.is_current_intent",
+      "input": "旧版本相比现在有什么不同",
+      "want": false
+    },
+    {
+      "name": "liveness_intent_更新后旧版本的数据还在吗",
+      "op": "liveness.is_current_intent",
+      "input": "更新后旧版本的数据还在吗",
+      "want": false
+    },
+    {
+      "name": "liveness_intent_OLD VERSION VS NEW VERSION",
+      "op": "liveness.is_current_intent",
+      "input": "OLD VERSION VS NEW VERSION",
+      "want": true
+    },
+    {
+      "name": "liveness_intent_legacy behavior",
+      "op": "liveness.is_current_intent",
+      "input": "legacy behavior",
+      "want": false
+    },
+    {
+      "name": "liveness_intent_最新版的行为",
+      "op": "liveness.is_current_intent",
+      "input": "最新版的行为",
+      "want": true
+    },
+    {
+      "name": "liveness_machine_not_covered",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": false,
+        "Conflict": false,
+        "Deprecated": false,
+        "Historical": false,
+        "Active": false,
+        "AnchorState": "",
+        "CommitDistance": null
+      },
+      "want": {
+        "state": "NOT_COVERED",
+        "machine_state": "NOT_COVERED",
+        "confidence": 0,
+        "source": "machine",
+        "evidence_refs": []
+      }
+    },
+    {
+      "name": "liveness_machine_not_covered_precedence",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": false,
+        "Conflict": true,
+        "Deprecated": true,
+        "Historical": true,
+        "Active": true,
+        "AnchorState": "resolved",
+        "CommitDistance": 0
+      },
+      "want": {
+        "state": "NOT_COVERED",
+        "machine_state": "NOT_COVERED",
+        "confidence": 0,
+        "source": "machine",
+        "evidence_refs": []
+      }
+    },
+    {
+      "name": "liveness_machine_conflict",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": true,
+        "Conflict": true,
+        "Deprecated": true,
+        "Historical": true,
+        "Active": false,
+        "AnchorState": "",
+        "CommitDistance": null
+      },
+      "want": {
+        "state": "CONFLICT",
+        "machine_state": "CONFLICT",
+        "confidence": 0.99,
+        "source": "machine",
+        "evidence_refs": [
+          "conflict:unresolved"
+        ]
+      }
+    },
+    {
+      "name": "liveness_machine_deprecated",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": true,
+        "Conflict": false,
+        "Deprecated": true,
+        "Historical": true,
+        "Active": false,
+        "AnchorState": "",
+        "CommitDistance": null
+      },
+      "want": {
+        "state": "STALE",
+        "machine_state": "STALE",
+        "confidence": 0.95,
+        "source": "machine",
+        "evidence_refs": [
+          "status:deprecated"
+        ]
+      }
+    },
+    {
+      "name": "liveness_machine_historical",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": true,
+        "Conflict": false,
+        "Deprecated": false,
+        "Historical": true,
+        "Active": false,
+        "AnchorState": "unresolved",
+        "CommitDistance": null
+      },
+      "want": {
+        "state": "STALE",
+        "machine_state": "STALE",
+        "confidence": 0.9,
+        "source": "machine",
+        "evidence_refs": [
+          "status:historical"
+        ]
+      }
+    },
+    {
+      "name": "liveness_machine_anchor_unresolved",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": true,
+        "Conflict": false,
+        "Deprecated": false,
+        "Historical": false,
+        "Active": true,
+        "AnchorState": "unresolved",
+        "CommitDistance": 0
+      },
+      "want": {
+        "state": "SUSPECT",
+        "machine_state": "SUSPECT",
+        "confidence": 0.85,
+        "source": "machine",
+        "evidence_refs": [
+          "anchor:unresolved"
+        ]
+      }
+    },
+    {
+      "name": "liveness_machine_anchor_drifted",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": true,
+        "Conflict": false,
+        "Deprecated": false,
+        "Historical": false,
+        "Active": true,
+        "AnchorState": "drifted",
+        "CommitDistance": 0
+      },
+      "want": {
+        "state": "SUSPECT",
+        "machine_state": "SUSPECT",
+        "confidence": 0.75,
+        "source": "machine",
+        "evidence_refs": [
+          "anchor:drifted"
+        ]
+      }
+    },
+    {
+      "name": "liveness_machine_current",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": true,
+        "Conflict": false,
+        "Deprecated": false,
+        "Historical": false,
+        "Active": true,
+        "AnchorState": "resolved",
+        "CommitDistance": 0
+      },
+      "want": {
+        "state": "CURRENT",
+        "machine_state": "CURRENT",
+        "confidence": 0.8,
+        "source": "machine",
+        "evidence_refs": [
+          "git:head-equals-anchor"
+        ]
+      }
+    },
+    {
+      "name": "liveness_machine_unknown_nil_distance",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": true,
+        "Conflict": false,
+        "Deprecated": false,
+        "Historical": false,
+        "Active": true,
+        "AnchorState": "resolved",
+        "CommitDistance": null
+      },
+      "want": {
+        "state": "UNKNOWN",
+        "machine_state": "UNKNOWN",
+        "confidence": 0.4,
+        "source": "machine",
+        "evidence_refs": [
+          "evidence:insufficient"
+        ]
+      }
+    },
+    {
+      "name": "liveness_machine_unknown_distance_one",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": true,
+        "Conflict": false,
+        "Deprecated": false,
+        "Historical": false,
+        "Active": true,
+        "AnchorState": "resolved",
+        "CommitDistance": 1
+      },
+      "want": {
+        "state": "UNKNOWN",
+        "machine_state": "UNKNOWN",
+        "confidence": 0.4,
+        "source": "machine",
+        "evidence_refs": [
+          "evidence:insufficient"
+        ]
+      }
+    },
+    {
+      "name": "liveness_machine_unknown_inactive",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": true,
+        "Conflict": false,
+        "Deprecated": false,
+        "Historical": false,
+        "Active": false,
+        "AnchorState": "resolved",
+        "CommitDistance": 0
+      },
+      "want": {
+        "state": "UNKNOWN",
+        "machine_state": "UNKNOWN",
+        "confidence": 0.4,
+        "source": "machine",
+        "evidence_refs": [
+          "evidence:insufficient"
+        ]
+      }
+    },
+    {
+      "name": "liveness_machine_unknown_anchor",
+      "op": "liveness.evaluate_machine",
+      "input": {
+        "Covered": true,
+        "Conflict": false,
+        "Deprecated": false,
+        "Historical": false,
+        "Active": true,
+        "AnchorState": "unknown",
+        "CommitDistance": 0
+      },
+      "want": {
+        "state": "UNKNOWN",
+        "machine_state": "UNKNOWN",
+        "confidence": 0.4,
+        "source": "machine",
+        "evidence_refs": [
+          "evidence:insufficient"
+        ]
+      }
+    },
+    {
+      "name": "liveness_entry_status_active",
+      "op": "liveness.entry_status",
+      "input": "active",
+      "want": "CURRENT"
+    },
+    {
+      "name": "liveness_entry_status_ ACTIVE ",
+      "op": "liveness.entry_status",
+      "input": " ACTIVE ",
+      "want": "CURRENT"
+    },
+    {
+      "name": "liveness_entry_status_pending",
+      "op": "liveness.entry_status",
+      "input": "pending",
+      "want": "SUSPECT"
+    },
+    {
+      "name": "liveness_entry_status_historical",
+      "op": "liveness.entry_status",
+      "input": "historical",
+      "want": "STALE"
+    },
+    {
+      "name": "liveness_entry_status_deprecated",
+      "op": "liveness.entry_status",
+      "input": "deprecated",
+      "want": "STALE"
+    },
+    {
+      "name": "liveness_entry_status_unknown",
+      "op": "liveness.entry_status",
+      "input": "unknown",
+      "want": "UNKNOWN"
+    },
+    {
+      "name": "liveness_entry_status_",
+      "op": "liveness.entry_status",
+      "input": "",
+      "want": "UNKNOWN"
+    },
+    {
+      "name": "liveness_entry_state_stable_preserved",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "STABLE",
+        "entry_status": "unknown"
+      },
+      "want": "STABLE"
+    },
+    {
+      "name": "liveness_entry_state_stale_preserved",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "STALE",
+        "entry_status": "active"
+      },
+      "want": "STALE"
+    },
+    {
+      "name": "liveness_entry_state_unknown_preserved",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "UNKNOWN",
+        "entry_status": "active"
+      },
+      "want": "UNKNOWN"
+    },
+    {
+      "name": "liveness_entry_state_not_covered_preserved",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "NOT_COVERED",
+        "entry_status": "historical"
+      },
+      "want": "NOT_COVERED"
+    },
+    {
+      "name": "liveness_entry_state_conflict_active",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "CONFLICT",
+        "entry_status": "active"
+      },
+      "want": "CURRENT"
+    },
+    {
+      "name": "liveness_entry_state_conflict_pending",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "CONFLICT",
+        "entry_status": " PENDING "
+      },
+      "want": "SUSPECT"
+    },
+    {
+      "name": "liveness_entry_state_conflict_unknown",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "CONFLICT",
+        "entry_status": "other"
+      },
+      "want": "UNKNOWN"
+    },
+    {
+      "name": "liveness_entry_state_current_active",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "CURRENT",
+        "entry_status": "active"
+      },
+      "want": "CURRENT"
+    },
+    {
+      "name": "liveness_entry_state_current_unknown_fallback",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "CURRENT",
+        "entry_status": "other"
+      },
+      "want": "CURRENT"
+    },
+    {
+      "name": "liveness_entry_state_suspect_pending",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "SUSPECT",
+        "entry_status": "pending"
+      },
+      "want": "SUSPECT"
+    },
+    {
+      "name": "liveness_entry_state_empty_unknown",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "",
+        "entry_status": "other"
+      },
+      "want": "UNKNOWN"
+    },
+    {
+      "name": "liveness_entry_state_custom_known_entry",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "CUSTOM",
+        "entry_status": "active"
+      },
+      "want": "CURRENT"
+    },
+    {
+      "name": "liveness_entry_state_custom_unknown_fallback",
+      "op": "liveness.entry_state",
+      "input": {
+        "doc_liveness_state": "CUSTOM",
+        "entry_status": "other"
+      },
+      "want": "CUSTOM"
+    },
+    {
+      "name": "liveness_validate_valid_a",
+      "op": "liveness.validate",
+      "input": {
+        "state": "NOT_COVERED",
+        "confidence": 0,
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_validate_valid_b",
+      "op": "liveness.validate",
+      "input": {
+        "state": "UNKNOWN",
+        "confidence": 0.4,
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_validate_valid_c",
+      "op": "liveness.validate",
+      "input": {
+        "state": "CURRENT",
+        "confidence": 0.8,
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_validate_valid_d",
+      "op": "liveness.validate",
+      "input": {
+        "state": "CURRENT",
+        "confidence": 1,
+        "source": "human",
+        "evidence_refs": null
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_validate_valid_e",
+      "op": "liveness.validate",
+      "input": {
+        "state": "SUSPECT",
+        "confidence": 0.75,
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_validate_valid_f",
+      "op": "liveness.validate",
+      "input": {
+        "state": "CONFLICT",
+        "confidence": 0.99,
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_validate_valid_g",
+      "op": "liveness.validate",
+      "input": {
+        "state": "STABLE",
+        "confidence": 1,
+        "source": "human",
+        "evidence_refs": [
+          "review:1"
+        ],
+        "labeled_by": "alice",
+        "labeled_at": "2026-12-01T00:00:00Z",
+        "validated_at_commit": "abc123"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_validate_valid_h",
+      "op": "liveness.validate",
+      "input": {
+        "state": "STALE",
+        "confidence": 1,
+        "source": "human",
+        "evidence_refs": [
+          "review:1"
+        ],
+        "labeled_by": "alice",
+        "labeled_at": "now",
+        "validated_at_commit": "abc"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_validate_valid_i",
+      "op": "liveness.validate",
+      "input": {
+        "state": "STALE",
+        "confidence": 0.9,
+        "source": "machine",
+        "evidence_refs": [
+          "status:historical"
+        ]
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_validate_state",
+      "op": "liveness.validate",
+      "input": {
+        "state": "BAD",
+        "confidence": 0,
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": "gov: invalid liveness state \"BAD\""
+    },
+    {
+      "name": "liveness_validate_source",
+      "op": "liveness.validate",
+      "input": {
+        "state": "CURRENT",
+        "confidence": 0,
+        "source": "bad",
+        "evidence_refs": null
+      },
+      "want": "gov: invalid liveness source \"bad\""
+    },
+    {
+      "name": "liveness_validate_confidence_nan",
+      "op": "liveness.validate",
+      "input": {
+        "state": "CURRENT",
+        "confidence": 0,
+        "confidence_special": "nan",
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": "gov: liveness confidence out of range"
+    },
+    {
+      "name": "liveness_validate_confidence_pos_inf",
+      "op": "liveness.validate",
+      "input": {
+        "state": "CURRENT",
+        "confidence": 0,
+        "confidence_special": "+inf",
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": "gov: liveness confidence out of range"
+    },
+    {
+      "name": "liveness_validate_confidence_neg_inf",
+      "op": "liveness.validate",
+      "input": {
+        "state": "CURRENT",
+        "confidence": 0,
+        "confidence_special": "-inf",
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": "gov: liveness confidence out of range"
+    },
+    {
+      "name": "liveness_validate_confidence_negative",
+      "op": "liveness.validate",
+      "input": {
+        "state": "CURRENT",
+        "confidence": -0.01,
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": "gov: liveness confidence out of range"
+    },
+    {
+      "name": "liveness_validate_confidence_high",
+      "op": "liveness.validate",
+      "input": {
+        "state": "CURRENT",
+        "confidence": 1.01,
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": "gov: liveness confidence out of range"
+    },
+    {
+      "name": "liveness_validate_stable_machine",
+      "op": "liveness.validate",
+      "input": {
+        "state": "STABLE",
+        "confidence": 1,
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": "gov: STABLE requires audited human label"
+    },
+    {
+      "name": "liveness_validate_human_stale_missing_audit",
+      "op": "liveness.validate",
+      "input": {
+        "state": "STALE",
+        "confidence": 1,
+        "source": "human",
+        "evidence_refs": null
+      },
+      "want": "gov: human STALE requires audited label"
+    },
+    {
+      "name": "liveness_validate_machine_stale_missing_refs",
+      "op": "liveness.validate",
+      "input": {
+        "state": "STALE",
+        "confidence": 0.9,
+        "source": "machine",
+        "evidence_refs": null
+      },
+      "want": "gov: machine STALE requires evidence_refs"
+    },
+    {
+      "name": "liveness_validate_stable_missing_labeled_by",
+      "op": "liveness.validate",
+      "input": {
+        "state": "STABLE",
+        "confidence": 1,
+        "source": "human",
+        "evidence_refs": [
+          "review:1"
+        ],
+        "labeled_at": "2026-12-01T00:00:00Z",
+        "validated_at_commit": "abc123"
+      },
+      "want": "gov: STABLE requires audited human label"
+    },
+    {
+      "name": "liveness_validate_stable_missing_labeled_at",
+      "op": "liveness.validate",
+      "input": {
+        "state": "STABLE",
+        "confidence": 1,
+        "source": "human",
+        "evidence_refs": [
+          "review:1"
+        ],
+        "labeled_by": "alice",
+        "validated_at_commit": "abc123"
+      },
+      "want": "gov: STABLE requires audited human label"
+    },
+    {
+      "name": "liveness_validate_stable_missing_commit",
+      "op": "liveness.validate",
+      "input": {
+        "state": "STABLE",
+        "confidence": 1,
+        "source": "human",
+        "evidence_refs": [
+          "review:1"
+        ],
+        "labeled_by": "alice",
+        "labeled_at": "2026-12-01T00:00:00Z"
+      },
+      "want": "gov: STABLE requires audited human label"
+    },
+    {
+      "name": "liveness_validate_stable_missing_refs",
+      "op": "liveness.validate",
+      "input": {
+        "state": "STABLE",
+        "confidence": 1,
+        "source": "human",
+        "evidence_refs": null,
+        "labeled_by": "alice",
+        "labeled_at": "2026-12-01T00:00:00Z",
+        "validated_at_commit": "abc123"
+      },
+      "want": "gov: STABLE requires audited human label"
+    },
+    {
+      "name": "liveness_transition_NOT_COVERED_to_NOT_COVERED",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "NOT_COVERED",
+        "to": "NOT_COVERED"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_NOT_COVERED_to_UNKNOWN",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "NOT_COVERED",
+        "to": "UNKNOWN"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_NOT_COVERED_to_CURRENT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "NOT_COVERED",
+        "to": "CURRENT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_NOT_COVERED_to_STABLE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "NOT_COVERED",
+        "to": "STABLE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_NOT_COVERED_to_SUSPECT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "NOT_COVERED",
+        "to": "SUSPECT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_NOT_COVERED_to_STALE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "NOT_COVERED",
+        "to": "STALE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_NOT_COVERED_to_CONFLICT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "NOT_COVERED",
+        "to": "CONFLICT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_UNKNOWN_to_NOT_COVERED",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "UNKNOWN",
+        "to": "NOT_COVERED"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_UNKNOWN_to_UNKNOWN",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "UNKNOWN",
+        "to": "UNKNOWN"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_UNKNOWN_to_CURRENT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "UNKNOWN",
+        "to": "CURRENT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_UNKNOWN_to_STABLE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "UNKNOWN",
+        "to": "STABLE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_UNKNOWN_to_SUSPECT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "UNKNOWN",
+        "to": "SUSPECT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_UNKNOWN_to_STALE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "UNKNOWN",
+        "to": "STALE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_UNKNOWN_to_CONFLICT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "UNKNOWN",
+        "to": "CONFLICT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CURRENT_to_NOT_COVERED",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CURRENT",
+        "to": "NOT_COVERED"
+      },
+      "want": "gov: invalid liveness transition CURRENT -\u003e NOT_COVERED"
+    },
+    {
+      "name": "liveness_transition_CURRENT_to_UNKNOWN",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CURRENT",
+        "to": "UNKNOWN"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CURRENT_to_CURRENT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CURRENT",
+        "to": "CURRENT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CURRENT_to_STABLE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CURRENT",
+        "to": "STABLE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CURRENT_to_SUSPECT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CURRENT",
+        "to": "SUSPECT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CURRENT_to_STALE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CURRENT",
+        "to": "STALE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CURRENT_to_CONFLICT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CURRENT",
+        "to": "CONFLICT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STABLE_to_NOT_COVERED",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STABLE",
+        "to": "NOT_COVERED"
+      },
+      "want": "gov: invalid liveness transition STABLE -\u003e NOT_COVERED"
+    },
+    {
+      "name": "liveness_transition_STABLE_to_UNKNOWN",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STABLE",
+        "to": "UNKNOWN"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STABLE_to_CURRENT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STABLE",
+        "to": "CURRENT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STABLE_to_STABLE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STABLE",
+        "to": "STABLE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STABLE_to_SUSPECT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STABLE",
+        "to": "SUSPECT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STABLE_to_STALE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STABLE",
+        "to": "STALE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STABLE_to_CONFLICT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STABLE",
+        "to": "CONFLICT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_SUSPECT_to_NOT_COVERED",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "SUSPECT",
+        "to": "NOT_COVERED"
+      },
+      "want": "gov: invalid liveness transition SUSPECT -\u003e NOT_COVERED"
+    },
+    {
+      "name": "liveness_transition_SUSPECT_to_UNKNOWN",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "SUSPECT",
+        "to": "UNKNOWN"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_SUSPECT_to_CURRENT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "SUSPECT",
+        "to": "CURRENT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_SUSPECT_to_STABLE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "SUSPECT",
+        "to": "STABLE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_SUSPECT_to_SUSPECT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "SUSPECT",
+        "to": "SUSPECT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_SUSPECT_to_STALE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "SUSPECT",
+        "to": "STALE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_SUSPECT_to_CONFLICT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "SUSPECT",
+        "to": "CONFLICT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STALE_to_NOT_COVERED",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STALE",
+        "to": "NOT_COVERED"
+      },
+      "want": "gov: invalid liveness transition STALE -\u003e NOT_COVERED"
+    },
+    {
+      "name": "liveness_transition_STALE_to_UNKNOWN",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STALE",
+        "to": "UNKNOWN"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STALE_to_CURRENT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STALE",
+        "to": "CURRENT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STALE_to_STABLE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STALE",
+        "to": "STABLE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STALE_to_SUSPECT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STALE",
+        "to": "SUSPECT"
+      },
+      "want": "gov: invalid liveness transition STALE -\u003e SUSPECT"
+    },
+    {
+      "name": "liveness_transition_STALE_to_STALE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STALE",
+        "to": "STALE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_STALE_to_CONFLICT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "STALE",
+        "to": "CONFLICT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CONFLICT_to_NOT_COVERED",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CONFLICT",
+        "to": "NOT_COVERED"
+      },
+      "want": "gov: invalid liveness transition CONFLICT -\u003e NOT_COVERED"
+    },
+    {
+      "name": "liveness_transition_CONFLICT_to_UNKNOWN",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CONFLICT",
+        "to": "UNKNOWN"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CONFLICT_to_CURRENT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CONFLICT",
+        "to": "CURRENT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CONFLICT_to_STABLE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CONFLICT",
+        "to": "STABLE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CONFLICT_to_SUSPECT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CONFLICT",
+        "to": "SUSPECT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CONFLICT_to_STALE",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CONFLICT",
+        "to": "STALE"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_CONFLICT_to_CONFLICT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CONFLICT",
+        "to": "CONFLICT"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_invalid_BOGUS_to_BOGUS",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "BOGUS",
+        "to": "BOGUS"
+      },
+      "want": ""
+    },
+    {
+      "name": "liveness_transition_invalid_BOGUS_to_CURRENT",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "BOGUS",
+        "to": "CURRENT"
+      },
+      "want": "gov: invalid liveness transition BOGUS -\u003e CURRENT"
+    },
+    {
+      "name": "liveness_transition_invalid_CURRENT_to_BOGUS",
+      "op": "liveness.validate_transition",
+      "input": {
+        "from": "CURRENT",
+        "to": "BOGUS"
+      },
+      "want": "gov: invalid liveness transition CURRENT -\u003e BOGUS"
+    }
+  ]
+}

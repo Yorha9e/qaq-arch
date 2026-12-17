@@ -1,0 +1,15 @@
+schema_version = "1"
+policy_id = "internal"
+
+# internal keeps legacy full-text behavior during shadow/parity.
+search_inline_text_max_chars = 0
+fetch_evidence_text_max_chars = 0
+fetch_document_text_max_chars = 0
+fetch_document_page_size = 50
+
+[upload]
+max_bytes = 33554432
+require_checksum = true
+
+[compatibility]
+allow_legacy_sync = true

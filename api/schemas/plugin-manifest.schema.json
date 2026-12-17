@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plugin-manifest.schema.json",
+  "title": "QAQ plugin manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "version",
+    "description",
+    "transports",
+    "tool_schema_version",
+    "capabilities",
+    "required_scopes"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "transports": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "trae",
+          "mcp",
+          "http",
+          "openai_sdk"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "tool_schema_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "default": "1.0"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "search_knowledge",
+          "resolve_source",
+          "feedback",
+          "upload_knowledge_package"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "required_scopes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "knowledge:read",
+          "knowledge:write",
+          "feedback:read",
+          "feedback:write",
+          "upload:write",
+          "jobs:read",
+          "jobs:cancel"
+        ]
+      },
+      "uniqueItems": true,
+      "default": [],
+      "$comment": "Ordinary plugins cannot request admin:read or admin:write."
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri"
+    },
+    "repository": {
+      "type": "string",
+      "format": "uri"
+    }
+  },
+  "x-plugin-admin-scope-forbidden": true,
+  "$comment": "Manifest and capability handshake are versioned; incompatible versions are rejected rather than silently degraded."
+}

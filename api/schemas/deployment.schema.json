@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "deployment.schema.json",
+  "title": "QAQ three-process deployment configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "environment",
+    "service_auth",
+    "services",
+    "storage",
+    "policy",
+    "observability",
+    "plugin"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "environment": {
+      "type": "string",
+      "enum": [
+        "development",
+        "staging",
+        "production"
+      ],
+      "default": "development"
+    },
+    "service_auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "warning_acknowledged",
+        "allowed_service_identities"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "mtls",
+            "local_cert",
+            "insecure_dev"
+          ],
+          "default": "mtls",
+          "description": "Production permits mtls only. insecure_dev is explicit, warns at startup, and never silently replaces mTLS."
+        },
+        "warning_acknowledged": {
+          "type": "boolean",
+          "default": false,
+          "description": "Must be true when mode=insecure_dev."
+        },
+        "ca_cert_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cert_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowed_service_identities": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Identity"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "enum": [
+                  "mtls",
+                  "local_cert"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ca_cert_path",
+              "cert_path",
+              "key_path"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "insecure_dev"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "warning_acknowledged"
+            ],
+            "properties": {
+              "warning_acknowledged": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "services": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qaqd",
+        "qaq-worker",
+        "qaq-index"
+      ],
+      "properties": {
+        "qaqd": {
+          "$ref": "#/$defs/ServiceEndpoint"
+        },
+        "qaq-worker": {
+          "$ref": "#/$defs/ServiceEndpoint"
+        },
+        "qaq-index": {
+          "$ref": "#/$defs/ServiceEndpoint"
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sqlite_path",
+        "trace_dir",
+        "snapshot_dir"
+      ],
+      "properties": {
+        "sqlite_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trace_dir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_dir": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_policy_id",
+        "profiles_path",
+        "project_map_path"
+      ],
+      "properties": {
+        "default_policy_id": {
+          "$ref": "common.schema.json#/$defs/PolicyId"
+        },
+        "profiles_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_map_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_name",
+        "metrics_enabled",
+        "trace_jsonl_enabled"
+      ],
+      "properties": {
+        "service_name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+          "default": "qaq"
+        },
+        "otel_endpoint": {
+          "type": "string",
+          "format": "uri"
+        },
+        "otel_timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pprof_enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "metrics_enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "trace_jsonl_enabled": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "plugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "allowed_transports"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "allowed_transports": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "trae",
+              "mcp",
+              "http",
+              "openai_sdk"
+            ]
+          },
+          "uniqueItems": true,
+          "default": []
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ServiceEndpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "listen_addr",
+        "advertise_addr",
+        "log_level"
+      ],
+      "properties": {
+        "listen_addr": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.-]+:[0-9]{1,5}$"
+        },
+        "admin_listen_addr": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.-]+:[0-9]{1,5}$"
+        },
+        "advertise_addr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "log_level": {
+          "type": "string",
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ],
+          "default": "info"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "environment": {
+            "const": "production"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "service_auth": {
+            "properties": {
+              "mode": {
+                "const": "mtls"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "x-dev-mode": {
+    "insecure_dev": {
+      "explicit": true,
+      "production_allowed": false,
+      "requires_warning_acknowledged": true,
+      "startup_validation": "Refuse startup unless insecure_dev is explicitly selected, warning_acknowledged=true, and a visible warning is emitted.",
+      "warning": "insecure_dev disables service authentication and must never be used in production."
+    },
+    "local_cert": {
+      "production_allowed": false,
+      "description": "Local certificate mode is permitted only outside production and still validates certificate paths and service identity."
+    }
+  }
+}

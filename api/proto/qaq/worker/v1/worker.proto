@@ -1,0 +1,1006 @@
+syntax = "proto3";
+
+package qaq.worker.v1;
+
+import "google/protobuf/any.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "qaq/common/v1/common.proto";
+import "qaq/index/v1/index.proto";
+
+option go_package = "github.com/Yorha9e/qaq-arch/api/gen/go/qaq/worker/v1;workerv1";
+
+// WorkerCommand 是 qaqd 与 qaq-worker 之间的内部写命令契约。
+// 冻结语义：worker 是唯一事实写者；所有写操作可追踪、可幂等、可重试、可回滚。
+service WorkerCommand {
+  // SubmitJob 持久化入队并返回 job_id；wait=true 仅供旧同步适配使用。
+  rpc SubmitJob(SubmitJobRequest) returns (SubmitJobResponse);
+
+  // CreateUploadSession 原子创建上传会话、文件清单与预留的 upload_commit job。
+  rpc CreateUploadSession(CreateUploadSessionRequest) returns (CreateUploadSessionResponse);
+
+  // UploadFile 接收单个文件字节，校验 checksum 后写入 upload artifact。
+  rpc UploadFile(UploadFileRequest) returns (UploadFileResponse);
+
+  // CommitUpload 校验完整 manifest 并将预留 job 从 uploaded 推进到 committed。
+  rpc CommitUpload(CommitUploadRequest) returns (CommitUploadResponse);
+
+  // GetUploadSession 返回上传会话与文件进度，用于取消、超时和排障。
+  rpc GetUploadSession(GetUploadSessionRequest) returns (GetUploadSessionResponse);
+
+  // GetJob 读取 job 状态；在线 qaqd 主路径仍通过 FactReader 只读查询。
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
+  rpc GetJob(GetJobRequest) returns (GetJobResponse);
+
+  // AdminGetJob 允许 admin 服务在同一租户内跨 actor 读取 job 状态。
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
+  rpc AdminGetJob(GetJobRequest) returns (GetJobResponse);
+
+  // CancelJob 显式取消 job；默认不会因客户端 deadline 自动取消已入队 job。
+  rpc CancelJob(CancelJobRequest) returns (CancelJobResponse);
+
+  // FindJobByIdempotencyKey 按冻结的四元作用域找回原 job。
+  rpc FindJobByIdempotencyKey(FindJobByIdempotencyKeyRequest) returns (FindJobByIdempotencyKeyResponse);
+
+  // RetryJob 由 admin 显式重试终态 job。
+  rpc RetryJob(RetryJobRequest) returns (RetryJobResponse);
+
+  // RebuildIndex 由 admin 从固定 fact_seq 触发索引快照构建。
+  rpc RebuildIndex(RebuildIndexRequest) returns (RebuildIndexResponse);
+
+  // RollbackSnapshot 由 admin 将 active pointer 切回旧 manifest，不删除已提交事实。
+  rpc RollbackSnapshot(RollbackSnapshotRequest) returns (RollbackSnapshotResponse);
+
+  // ListSnapshotManifests 返回同一租户下已保存的快照 manifest 历史。
+  rpc ListSnapshotManifests(ListSnapshotManifestsRequest) returns (ListSnapshotManifestsResponse);
+
+  // RecordOpsAudit 将运维审计事件追加到专用 qaq-ops 事件链。
+  rpc RecordOpsAudit(RecordOpsAuditRequest) returns (RecordOpsAuditResponse);
+}
+
+// JobType 是冻结的写作业类型。
+enum JobType {
+  // 冻结语义：未指定类型，不能作为有效 SubmitJob 请求。
+  JOB_TYPE_UNSPECIFIED = 0;
+
+  // 冻结语义：文档摄取、embedding 与索引发布。
+  JOB_TYPE_INGEST = 1;
+
+  // 冻结语义：反馈事件与确定性 shadow projection。
+  JOB_TYPE_FEEDBACK = 2;
+
+  // 冻结语义：反馈回归门禁与状态迁移。
+  JOB_TYPE_REGRESSION = 3;
+
+  // 冻结语义：反馈状态回滚。
+  JOB_TYPE_ROLLBACK = 4;
+
+  // 冻结语义：条目 upsert。
+  JOB_TYPE_ENTRY_UPSERT = 5;
+
+  // 冻结语义：条目编辑。
+  JOB_TYPE_ENTRY_EDIT = 6;
+
+  // 冻结语义：上传完成后的提交命令。
+  JOB_TYPE_UPLOAD_COMMIT = 7;
+
+  // 冻结语义：异步 snapshot active pointer 回滚。
+  JOB_TYPE_SNAPSHOT_ROLLBACK = 8;
+}
+
+// JobState 是冻结的 job 状态机。
+// 冻结语义：created -> uploading -> uploaded -> committed -> validating ->
+// ingesting -> indexing -> succeeded | failed | partial | cancelled；
+// snapshot_rollback 可从 validating 直接进入 indexing。
+// 非上传 job 从 committed 或 validating 开始；ingest 只有索引 active 后才能 succeeded。
+enum JobState {
+  // 冻结语义：未指定状态，不能作为有效响应。
+  JOB_STATE_UNSPECIFIED = 0;
+
+  // 冻结语义：job 已持久化。
+  JOB_STATE_CREATED = 1;
+
+  // 冻结语义：上传进行中。
+  JOB_STATE_UPLOADING = 2;
+
+  // 冻结语义：上传 artifact 已接收。
+  JOB_STATE_UPLOADED = 3;
+
+  // 冻结语义：事实写入已提交。
+  JOB_STATE_COMMITTED = 4;
+
+  // 冻结语义：格式、权限和业务校验进行中。
+  JOB_STATE_VALIDATING = 5;
+
+  // 冻结语义：正在摄取事实。
+  JOB_STATE_INGESTING = 6;
+
+  // 冻结语义：正在构建或发布索引。
+  JOB_STATE_INDEXING = 7;
+
+  // 冻结语义：终态成功；read-your-writes 从新请求看到已提交事实和已发布索引开始。
+  JOB_STATE_SUCCEEDED = 8;
+
+  // 冻结语义：终态失败；权限/格式/校验错误不重试。
+  JOB_STATE_FAILED = 9;
+
+  // 冻结语义：终态部分成功；诊断必须保留。
+  JOB_STATE_PARTIAL = 10;
+
+  // 冻结语义：终态取消。
+  JOB_STATE_CANCELLED = 11;
+}
+
+// UploadFileState 是上传清单中单个文件的对外状态。
+enum UploadFileState {
+  // 冻结语义：未指定状态，不能作为有效响应。
+  UPLOAD_FILE_STATE_UNSPECIFIED = 0;
+
+  // 冻结语义：已声明，尚未收到完整字节。
+  UPLOAD_FILE_STATE_PENDING = 1;
+
+  // 冻结语义：已收到完整字节，等待服务端校验。
+  UPLOAD_FILE_STATE_UPLOADED = 2;
+
+  // 冻结语义：字节数与 SHA-256 均已验证。
+  UPLOAD_FILE_STATE_VERIFIED = 3;
+
+  // 冻结语义：文件处理失败，诊断保留在 job/upload 状态中。
+  UPLOAD_FILE_STATE_FAILED = 4;
+}
+
+// JobPayload 是按 job_type 版本化的强类型 payload。
+// 冻结语义：typed_payload 必须恰好有一个字段，且必须与 SubmitJobRequest.job_type 匹配；
+// schema_version 用于拒绝未知 payload 版本，不能静默按旧版本解释。
+message JobPayload {
+  // 冻结语义：payload 契约版本，例如 ingest-v1、feedback-v1、upload_commit-v1。
+  string schema_version = 1;
+
+  // 冻结语义：与 job_type 对应的唯一 payload。
+  oneof typed_payload {
+    IngestPayload ingest = 2;
+    FeedbackPayload feedback = 3;
+    RegressionPayload regression = 4;
+    RollbackPayload rollback = 5;
+    EntryUpsertPayload entry_upsert = 6;
+    EntryEditPayload entry_edit = 7;
+    UploadCommitPayload upload_commit = 8;
+    SnapshotRollbackPayload snapshot_rollback = 9;
+  }
+}
+
+// IngestPayload 对应 JOB_TYPE_INGEST。
+message IngestPayload {
+  // 冻结语义：文档路径。
+  string path = 1;
+
+  // 冻结语义：文档格式，例如 md/text/structured。
+  string format = 2;
+
+  // 冻结语义：完整文档内容。
+  string content = 3;
+
+  // 冻结语义：授权 scope。
+  string scope = 4;
+
+  // 冻结语义：项目 ID，必须在 context 授权范围内。
+  string project_id = 5;
+
+  // 冻结语义：来源类型。
+  string source_type = 6;
+
+  // 冻结语义：可选 SourceRef；存储时保持 path#section~block 语义。
+  optional string source_ref = 7;
+}
+
+// FeedbackTargetRef 是反馈绑定的权威条目快照提示。
+message FeedbackTargetRef {
+  // 冻结语义：调用方提供的引用提示。
+  string ref = 1;
+
+  // 冻结语义：优先使用的 entry ID。
+  string entry_id = 2;
+
+  // 冻结语义：调用方看到的内容哈希，用于检测陈旧绑定。
+  string content_hash = 3;
+
+  // 冻结语义：调用方看到的条目版本。
+  int64 entry_version = 4;
+
+  // 冻结语义：反馈 scope。
+  string scope = 5;
+
+  // 冻结语义：项目 ID。
+  string project_id = 6;
+
+  // 冻结语义：文档路径或文档 ID。
+  string doc = 7;
+}
+
+// FeedbackPayload 对应 JOB_TYPE_FEEDBACK。
+message FeedbackPayload {
+  // 冻结语义：反馈关联的 trace ID。
+  string trace_id = 1;
+
+  // 冻结语义：反馈类型，例如 up/down/correction/gap/confirm。
+  string type = 2;
+
+  // 冻结语义：反馈内容。
+  string content = 3;
+
+  // 冻结语义：旧客户端关联 ID。
+  string correlation_id = 4;
+
+  // 冻结语义：反馈绑定的 target refs；数量受 PolicySnapshot 限制。
+  repeated FeedbackTargetRef target_refs = 5;
+
+  // 冻结语义：实体 ID。
+  string entity_id = 6;
+
+  // 冻结语义：事实键。
+  string fact_key = 7;
+
+  // 冻结语义：反馈作用域。
+  string feedback_scope = 8;
+
+  // 冻结语义：期望动作。
+  string expected_action = 9;
+
+  // 冻结语义：修正内容。
+  string correction_content = 10;
+
+  // 冻结语义：修正类型，例如 supersede/conflict。
+  string correction_kind = 11;
+
+  // 冻结语义：反馈原因。
+  string reason = 12;
+}
+
+// FeedbackMetric 是回归门禁的单个计数指标。
+message FeedbackMetric {
+  // 冻结语义：分子。
+  int32 num = 1;
+
+  // 冻结语义：分母；num=0 且 den=0 表示无样本。
+  int32 den = 2;
+}
+
+// FeedbackMetrics 是冻结的回归输入指标结构。
+message FeedbackMetrics {
+  // 冻结语义：问题总数。
+  int32 questions = 1;
+
+  // 冻结语义：ground truth 指标。
+  FeedbackMetric gt = 2;
+
+  // 冻结语义：当前召回指标。
+  FeedbackMetric current_recall = 3;
+
+  // 冻结语义：机器门禁指标。
+  FeedbackMetric machine_ok = 4;
+
+  // 冻结语义：A0 指标。
+  FeedbackMetric a0 = 5;
+
+  // 冻结语义：A3 指标。
+  FeedbackMetric a3 = 6;
+
+  // 冻结语义：A4 指标。
+  FeedbackMetric a4 = 7;
+
+  // 冻结语义：跨域串扰指标。
+  FeedbackMetric cross_talk = 8;
+
+  // 冻结语义：域外问题指标。
+  FeedbackMetric out_domain = 9;
+
+  // 冻结语义：噪声指标。
+  FeedbackMetric noise = 10;
+
+  // 冻结语义：原地未使用指标。
+  FeedbackMetric in_place_unused = 11;
+
+  // 冻结语义：gate metrics 契约标记，禁止缺标记零臂造成假 pass。
+  string schema_version = 12;
+}
+
+// RegressionPayload 对应 JOB_TYPE_REGRESSION。
+message RegressionPayload {
+  // 冻结语义：回归作用域。
+  string scope = 1;
+
+  // 冻结语义：基线指标。
+  FeedbackMetrics baseline = 2;
+
+  // 冻结语义：候选指标。
+  FeedbackMetrics candidate = 3;
+
+  // 冻结语义：核心差异数量。
+  int32 core_diff_count = 4;
+
+  // 冻结语义：回归原因。
+  string reason = 5;
+
+  // 冻结语义：回归基准状态版本，用于审计与幂等重放。
+  int64 state_version = 6;
+}
+
+// RollbackPayload 对应 JOB_TYPE_ROLLBACK。
+message RollbackPayload {
+  // 冻结语义：回滚作用域。
+  string scope = 1;
+
+  // 冻结语义：目标状态版本。
+  int64 to_version = 2;
+
+  // 冻结语义：回滚原因。
+  string reason = 3;
+}
+
+// SnapshotRollbackPayload 对应 JOB_TYPE_SNAPSHOT_ROLLBACK。
+message SnapshotRollbackPayload {
+  // 冻结语义：目标旧快照索引版本。
+  string target_index_version = 1;
+
+  // 冻结语义：可选的当前 active 版本前置条件；不一致返回 409。
+  optional string expected_active_index_version = 2;
+
+  // 冻结语义：回滚原因，用于审计与幂等 key。
+  string reason = 3;
+}
+
+// Entry 是 worker 写命令使用的条目视图。
+message Entry {
+  // 冻结语义：条目 ID；新建时可由服务端生成。
+  string id = 1;
+
+  // 冻结语义：文档路径。
+  string path = 2;
+
+  // 冻结语义：文档章节。
+  string section = 3;
+
+  // 冻结语义：章节内块序号。
+  int32 block_idx = 4;
+
+  // 冻结语义：条目正文。
+  string text = 5;
+
+  // 冻结语义：授权 scope。
+  string scope = 6;
+
+  // 冻结语义：项目 ID。
+  string project_id = 7;
+
+  // 冻结语义：条目状态，例如 active/pending/historical/deprecated。
+  string status = 8;
+
+  // 冻结语义：来源类型。
+  string source_type = 9;
+
+  // 冻结语义：条目版本。
+  int64 version = 10;
+
+  // 冻结语义：被 supersede 的旧条目 ID。
+  string supersedes_id = 11;
+
+  // 冻结语义：path#section~block 格式的 SourceRef。
+  string source_ref = 12;
+
+  // 冻结语义：alias 目标；仅新增 entry 可设置，既有 entry 不可变更。
+  string alias_of = 13;
+
+  // 冻结语义：conflict 目标；仅新增 entry 可设置，既有 entry 不可变更。
+  repeated string conflict_with = 14;
+}
+
+// EntryUpsertPayload 对应 JOB_TYPE_ENTRY_UPSERT。
+message EntryUpsertPayload {
+  // 冻结语义：待 upsert 的完整条目视图。
+  Entry entry = 1;
+}
+
+// EntryEditPayload 对应 JOB_TYPE_ENTRY_EDIT。
+message EntryEditPayload {
+  // 冻结语义：目标条目 ID。
+  string entry_id = 1;
+
+  // 冻结语义：编辑后的完整条目视图；版本前置条件由 SubmitJobRequest 传递。
+  Entry entry = 2;
+
+  // 冻结语义：编辑原因，用于审计。
+  string reason = 3;
+}
+
+// UploadCommitPayload 对应 JOB_TYPE_UPLOAD_COMMIT。
+message UploadCommitPayload {
+  // 冻结语义：上传会话 ID。
+  string upload_id = 1;
+
+  // 冻结语义：create upload 返回的规范化 manifest SHA-256；commit 必须原样回传。
+  string manifest_sha256 = 2;
+}
+
+// UploadFileManifest 是 create upload 时冻结的单文件声明。
+message UploadFileManifest {
+  // 冻结语义：客户端提供的稳定文件 ID。
+  string file_id = 1;
+
+  // 冻结语义：相对包路径；禁止绝对路径和 parent traversal。
+  string path = 2;
+
+  // 冻结语义：M3-1 支持 md/text；structured 留待后续契约。
+  string format = 3;
+
+  // 冻结语义：声明字节数。
+  int64 size_bytes = 4;
+
+  // 冻结语义：声明内容 SHA-256，小写十六进制。
+  string sha256 = 5;
+}
+
+// UploadMetadata 是上传包的可选治理元数据。
+message UploadMetadata {
+  // 冻结语义：展示标题。
+  string title = 1;
+
+  // 冻结语义：来源 URI。
+  string source_uri = 2;
+
+  // 冻结语义：来源类型。
+  string source_type = 3;
+}
+
+// UploadFile 是上传会话中的文件读模型。
+message UploadFile {
+  // 冻结语义：文件 ID。
+  string file_id = 1;
+
+  // 冻结语义：相对包路径。
+  string path = 2;
+
+  // 冻结语义：文件格式。
+  string format = 3;
+
+  // 冻结语义：声明字节数。
+  int64 size_bytes = 4;
+
+  // 冻结语义：声明 SHA-256。
+  string sha256 = 5;
+
+  // 冻结语义：当前文件状态。
+  UploadFileState status = 6;
+
+  // 冻结语义：已接收字节数。
+  int64 received_bytes = 7;
+
+  // 冻结语义：SHA-256 是否已验证。
+  bool sha256_verified = 8;
+}
+
+// UploadSession 是两段式上传的权威读模型。
+message UploadSession {
+  // 冻结语义：上传会话 ID。
+  string upload_id = 1;
+
+  // 冻结语义：create upload 时预留的 upload_commit job ID。
+  string job_id = 2;
+
+  // 冻结语义：提交时的权威请求上下文。
+  qaq.common.v1.RequestContext context = 3;
+
+  // 冻结语义：会话状态，与 upload_commit job 状态同步。
+  JobState status = 4;
+
+  // 冻结语义：包格式。
+  string package_format = 5;
+
+  // 冻结语义：规范化 manifest SHA-256。
+  string manifest_sha256 = 6;
+
+  // 冻结语义：冻结的文件清单与进度。
+  repeated UploadFile files = 7;
+
+  // 冻结语义：可选治理元数据。
+  UploadMetadata metadata = 8;
+
+  // 冻结语义：创建时间。
+  google.protobuf.Timestamp created_at = 9;
+
+  // 冻结语义：最近更新时间。
+  google.protobuf.Timestamp updated_at = 10;
+
+  // 冻结语义：会话过期时间。
+  google.protobuf.Timestamp expires_at = 11;
+
+  // 冻结语义：适用时返回已提交事实序号。
+  optional int64 fact_seq = 12;
+
+  // 冻结语义：适用时返回已激活索引版本。
+  optional string index_version = 13;
+
+  // 冻结语义：UploadSession 契约版本。
+  string schema_version = 14;
+}
+
+// CreateUploadSessionRequest 原子创建会话、文件清单和预留 job。
+message CreateUploadSessionRequest {
+  // 冻结语义：权威请求上下文。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：创建操作幂等键；与 upload_commit job 共用四元作用域。
+  string idempotency_key = 2;
+
+  // 冻结语义：包格式。
+  string package_format = 3;
+
+  // 冻结语义：冻结文件清单。
+  repeated UploadFileManifest files = 4;
+
+  // 冻结语义：可选治理元数据。
+  UploadMetadata metadata = 5;
+
+  // 冻结语义：策略编译后的单文件上限。
+  int64 max_file_bytes = 6;
+
+  // 冻结语义：策略编译后的会话总字节上限。
+  int64 max_total_bytes = 7;
+
+  // 冻结语义：CreateUploadSession 契约版本。
+  string schema_version = 8;
+}
+
+// CreateUploadSessionResponse 返回会话与幂等重放标记。
+message CreateUploadSessionResponse {
+  // 冻结语义：上传会话。
+  UploadSession upload = 1;
+
+  // 冻结语义：是否命中幂等重放。
+  bool idempotent_replay = 2;
+
+  // 冻结语义：响应契约版本。
+  string schema_version = 3;
+}
+
+// UploadFileRequest 上传单个文件的完整字节。
+message UploadFileRequest {
+  // 冻结语义：权威请求上下文。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：上传会话 ID。
+  string upload_id = 2;
+
+  // 冻结语义：目标文件 ID。
+  string file_id = 3;
+
+  // 冻结语义：完整文件字节；M3-1 使用幂等整文件重传，不支持 Range 断点续传。
+  bytes content = 4;
+
+  // 冻结语义：UploadFile 契约版本。
+  string schema_version = 5;
+}
+
+// UploadFileReceipt 是单文件校验成功回执。
+message UploadFileReceipt {
+  // 冻结语义：上传会话 ID。
+  string upload_id = 1;
+
+  // 冻结语义：文件 ID。
+  string file_id = 2;
+
+  // 冻结语义：实际字节数。
+  int64 size_bytes = 3;
+
+  // 冻结语义：实际 SHA-256。
+  string sha256 = 4;
+
+  // 冻结语义：固定为 verified。
+  UploadFileState status = 5;
+}
+
+// UploadFileResponse 返回文件回执与更新后的会话。
+message UploadFileResponse {
+  // 冻结语义：文件回执。
+  UploadFileReceipt receipt = 1;
+
+  // 冻结语义：更新后的上传会话。
+  UploadSession upload = 2;
+
+  // 冻结语义：响应契约版本。
+  string schema_version = 3;
+}
+
+// CommitUploadRequest 校验 manifest 并提交预留 job。
+message CommitUploadRequest {
+  // 冻结语义：权威请求上下文。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：上传会话 ID。
+  string upload_id = 2;
+
+  // 冻结语义：commit 操作幂等键。
+  string idempotency_key = 3;
+
+  // 冻结语义：create upload 返回的 manifest SHA-256。
+  string manifest_sha256 = 4;
+
+  // 冻结语义：CommitUpload 契约版本。
+  string schema_version = 5;
+}
+
+// CommitUploadResponse 返回已接受的 upload_commit job。
+message CommitUploadResponse {
+  // 冻结语义：上传会话 ID。
+  string upload_id = 1;
+
+  // 冻结语义：预留 job ID。
+  string job_id = 2;
+
+  // 冻结语义：固定为 committed，表示已接受处理，不表示业务成功。
+  JobState status = 3;
+
+  // 冻结语义：响应契约版本。
+  string schema_version = 4;
+}
+
+// GetUploadSessionRequest 读取上传会话。
+message GetUploadSessionRequest {
+  // 冻结语义：权威请求上下文。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：上传会话 ID。
+  string upload_id = 2;
+
+  // 冻结语义：GetUploadSession 契约版本。
+  string schema_version = 3;
+}
+
+// GetUploadSessionResponse 返回上传会话。
+message GetUploadSessionResponse {
+  // 冻结语义：上传会话。
+  UploadSession upload = 1;
+
+  // 冻结语义：响应契约版本。
+  string schema_version = 2;
+}
+
+// SubmitJobRequest 是异步写命令入口。
+message SubmitJobRequest {
+  // 冻结语义：权威请求上下文；身份字段参与幂等作用域。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：作业类型，必须与 payload.typed_payload 一致。
+  JobType job_type = 2;
+
+  // 冻结语义：幂等键。作用域冻结为
+  // (tenant_id, actor_or_service_identity, job_type, idempotency_key)。
+  // 同键同规范化请求返回原 job；同键不同规范化请求返回 409。
+  string idempotency_key = 3;
+
+  // 冻结语义：按 job_type 版本化的强类型 payload。
+  JobPayload payload = 4;
+
+  // 冻结语义：是否等待终态，仅旧同步适配使用；新 Plugin 主路径必须为 false。
+  bool wait = 5;
+
+  // 冻结语义：绝对 deadline，沿 qaqd -> worker -> job 执行链传播，不得无限延长。
+  // wait=true 超时时旧适配返回 504，并在错误 details 中带 job_id。
+  google.protobuf.Timestamp deadline = 6;
+
+  // 冻结语义：可选状态版本前置条件；幂等命中必须先于该检查返回原 job。
+  optional int64 expected_state_version = 7;
+
+  // 冻结语义：可选条目版本前置条件；冲突返回 409，不静默覆盖。
+  optional int64 expected_entry_version = 8;
+
+  // 冻结语义：可选事实序号前置条件；用于同 tenant 写命令排序。
+  optional int64 expected_seq = 9;
+
+  // 冻结语义：SubmitJob 契约版本。
+  string schema_version = 10;
+}
+
+// SubmitJobResponse 返回已持久化的 job。
+message SubmitJobResponse {
+  // 冻结语义：worker 持久化后的 job ID；旧同步适配 504 时也必须可找回。
+  string job_id = 1;
+
+  // 冻结语义：入队时的 job 状态；wait=true 时可返回终态。
+  JobStatus job = 2;
+
+  // 冻结语义：是否命中幂等重放；命中时 job_id 必须与原 job 一致。
+  bool idempotent_replay = 3;
+
+  // 冻结语义：SubmitJob 响应契约版本。
+  string schema_version = 4;
+}
+
+// GetJobRequest 按 job_id 读取状态。
+message GetJobRequest {
+  // 冻结语义：权威请求上下文；必须校验 job 所属租户与身份可见性。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：目标 job ID。
+  string job_id = 2;
+
+  // 冻结语义：GetJob 契约版本。
+  string schema_version = 3;
+}
+
+// GetJobResponse 返回 job 状态。
+message GetJobResponse {
+  // 冻结语义：权威 job 读模型。
+  JobStatus job = 1;
+
+  // 冻结语义：GetJob 响应契约版本。
+  string schema_version = 2;
+}
+
+// CancelJobRequest 显式取消 job。
+message CancelJobRequest {
+  // 冻结语义：权威请求上下文。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：目标 job ID。
+  string job_id = 2;
+
+  // 冻结语义：取消原因，用于审计。
+  string reason = 3;
+
+  // 冻结语义：CancelJob 契约版本。
+  string schema_version = 4;
+}
+
+// CancelJobResponse 返回取消后的 job 状态。
+message CancelJobResponse {
+  // 冻结语义：权威 job 读模型。
+  JobStatus job = 1;
+
+  // 冻结语义：CancelJob 响应契约版本。
+  string schema_version = 2;
+}
+
+// FindJobByIdempotencyKeyRequest 按冻结的四元作用域找回原 job。
+message FindJobByIdempotencyKeyRequest {
+  // 冻结语义：权威请求上下文；tenant_id 和 actor_or_service_identity 参与作用域。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：与 SubmitJob 相同的 job_type。
+  JobType job_type = 2;
+
+  // 冻结语义：与 SubmitJob 相同的幂等键。
+  string idempotency_key = 3;
+
+  // 冻结语义：FindJobByIdempotencyKey 契约版本。
+  string schema_version = 4;
+}
+
+// FindJobByIdempotencyKeyResponse 返回幂等键对应的原 job。
+message FindJobByIdempotencyKeyResponse {
+  // 冻结语义：作用域内唯一 job；未找到时返回权威 NOT_FOUND，不得创建新 job。
+  JobStatus job = 1;
+
+  // 冻结语义：FindJobByIdempotencyKey 响应契约版本。
+  string schema_version = 2;
+}
+
+// RetryJobRequest 是 admin 显式重试命令。
+message RetryJobRequest {
+  // 冻结语义：权威请求上下文；仅 admin service identity 可调用。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：目标终态 job ID。
+  string job_id = 2;
+
+  // 冻结语义：重试原因，用于审计。
+  string reason = 3;
+
+  // 冻结语义：RetryJob 契约版本。
+  string schema_version = 4;
+}
+
+// RetryJobResponse 返回重试后的 job 状态。
+message RetryJobResponse {
+  // 冻结语义：权威 job 读模型。
+  JobStatus job = 1;
+
+  // 冻结语义：RetryJob 响应契约版本。
+  string schema_version = 2;
+}
+
+// RebuildIndexRequest 是 admin 从固定 fact_seq 触发快照构建的命令。
+message RebuildIndexRequest {
+  // 冻结语义：权威请求上下文；仅 admin service identity 可调用。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：构建使用的固定 fact_seq。
+  int64 fact_seq = 2;
+
+  // 冻结语义：新快照索引版本；重试必须保持该版本稳定。
+  string index_version = 3;
+
+  // 冻结语义：新快照内容 schema 版本。
+  string snapshot_schema_version = 4;
+
+  // 冻结语义：RebuildIndex 契约版本。
+  string schema_version = 5;
+}
+
+// SnapshotPublishState 是 worker 侧观察到的 snapshot 发布状态。
+enum SnapshotPublishState {
+  // 冻结语义：未指定状态。
+  SNAPSHOT_PUBLISH_STATE_UNSPECIFIED = 0;
+
+  // 冻结语义：正在构建。
+  SNAPSHOT_PUBLISH_STATE_BUILDING = 1;
+
+  // 冻结语义：artifact 已写入。
+  SNAPSHOT_PUBLISH_STATE_ARTIFACT_WRITTEN = 2;
+
+  // 冻结语义：正在发布。
+  SNAPSHOT_PUBLISH_STATE_PUBLISHING = 3;
+
+  // 冻结语义：已加载。
+  SNAPSHOT_PUBLISH_STATE_LOADED = 4;
+
+  // 冻结语义：已 active。
+  SNAPSHOT_PUBLISH_STATE_ACTIVE = 5;
+
+  // 冻结语义：发布失败，旧 active snapshot 必须保留。
+  SNAPSHOT_PUBLISH_STATE_FAILED = 6;
+}
+
+// RebuildIndexResponse 返回快照构建的初始状态。
+message RebuildIndexResponse {
+  // 冻结语义：新快照索引版本。
+  string index_version = 1;
+
+  // 冻结语义：构建使用的固定 fact_seq。
+  int64 fact_seq = 2;
+
+  // 冻结语义：当前发布状态。
+  SnapshotPublishState state = 3;
+
+  // 冻结语义：artifact URI；artifact 写入后可用。
+  string artifact_uri = 4;
+
+  // 冻结语义：RebuildIndex 响应契约版本。
+  string schema_version = 5;
+}
+
+// RollbackSnapshotRequest 是 admin 的 active pointer 回滚命令。
+message RollbackSnapshotRequest {
+  // 冻结语义：权威请求上下文；仅 admin service identity 可调用。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：目标旧快照索引版本。
+  string target_index_version = 2;
+
+  // 冻结语义：可选的当前 active 版本前置条件；不一致返回 409。
+  optional string expected_active_index_version = 3;
+
+  // 冻结语义：回滚原因，用于审计。
+  string reason = 4;
+
+  // 冻结语义：RollbackSnapshot 契约版本。
+  string schema_version = 5;
+}
+
+// RollbackSnapshotResponse 返回 active pointer 回滚结果。
+message RollbackSnapshotResponse {
+  // 冻结语义：回滚后的 active 索引版本。
+  string active_index_version = 1;
+
+  // 冻结语义：回滚前的 active 索引版本。
+  string previous_active_index_version = 2;
+
+  // 冻结语义：目标快照对应的 fact_seq。
+  int64 fact_seq = 3;
+
+  // 冻结语义：回滚后的发布状态，正常应为 ACTIVE。
+  SnapshotPublishState state = 4;
+
+  // 冻结语义：RollbackSnapshot 响应契约版本。
+  string schema_version = 5;
+}
+
+// ListSnapshotManifestsRequest 按 tenant 读取已保存的快照 manifest 历史。
+message ListSnapshotManifestsRequest {
+  // 冻结语义：权威请求上下文；仅 admin service identity 可调用。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：ListSnapshotManifests 契约版本。
+  string schema_version = 2;
+}
+
+// ListSnapshotManifestsResponse 返回按创建时间倒序排列的 manifest。
+message ListSnapshotManifestsResponse {
+  // 冻结语义：已保存的快照 manifest。
+  repeated qaq.index.v1.SnapshotManifest manifests = 1;
+
+  // 冻结语义：ListSnapshotManifests 响应契约版本。
+  string schema_version = 2;
+}
+
+// RecordOpsAuditRequest 是专用运维审计链的追加命令。
+message RecordOpsAuditRequest {
+  // 冻结语义：权威请求上下文；服务身份必须来自已认证 gRPC 上下文。
+  qaq.common.v1.RequestContext context = 1;
+
+  // 冻结语义：审计事件名，仅允许 knowledge_profile.、config. 前缀。
+  string event = 2;
+
+  // 冻结语义：可选审计操作者；缺省使用 context.actor_or_service_identity。
+  string actor = 3;
+
+  // 冻结语义：事件的结构化详情；JSON 类型原样保留。
+  google.protobuf.Struct details = 4;
+
+  // 冻结语义：RecordOpsAudit 请求契约版本。
+  string schema_version = 5;
+}
+
+// RecordOpsAuditResponse 返回已提交审计事件的契约版本。
+message RecordOpsAuditResponse {
+  // 冻结语义：响应契约版本。
+  string schema_version = 1;
+}
+
+// JobStatus 是 worker 维护、qaqd 只读查询的权威 job 状态。
+message JobStatus {
+  // 冻结语义：worker 签发的稳定 job ID。
+  string job_id = 1;
+
+  // 冻结语义：提交时的权威请求上下文； tenant_id 是隔离边界。
+  qaq.common.v1.RequestContext context = 2;
+
+  // 冻结语义：job 类型。
+  JobType job_type = 3;
+
+  // 冻结语义：当前状态；终态为 succeeded/failed/partial/cancelled。
+  JobState status = 4;
+
+  // 冻结语义：当前阶段；超过重试上限时 stage 使用 dead_letter 并保留诊断。
+  string stage = 5;
+
+  // 冻结语义：已执行尝试次数。
+  int32 attempts = 6;
+
+  // 冻结语义：最近一次权威错误；terminal error 必须保留原 HTTP 语义映射。
+  qaq.common.v1.ErrorEnvelope last_error = 7;
+
+  // 冻结语义：job 结果；与 result_ref 二选一。
+  oneof outcome {
+    google.protobuf.Any result = 8;
+    string result_ref = 9;
+  }
+
+  // 冻结语义：适用时返回提交后的 fact_seq。
+  optional int64 fact_seq = 10;
+
+  // 冻结语义：适用时返回已发布索引版本；ingest succeeded 前必须已 active。
+  optional string index_version = 11;
+
+  // 冻结语义：适用时返回反馈/回归/回滚后的状态版本。
+  optional int64 state_version = 12;
+
+  // 冻结语义：创建时间。
+  google.protobuf.Timestamp created_at = 13;
+
+  // 冻结语义：最近更新时间。
+  google.protobuf.Timestamp updated_at = 14;
+
+  // 冻结语义：终态时间；非终态时为空。
+  google.protobuf.Timestamp finished_at = 15;
+
+  // 冻结语义：transient 错误超过重试上限后进入 dead letter 时为 true。
+  bool dead_lettered = 16;
+
+  // 冻结语义：提交时使用的幂等键；与 context、job_type 共同确定作用域。
+  string idempotency_key = 17;
+
+  // 冻结语义：JobStatus 契约版本。
+  string schema_version = 18;
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "claims.schema.json",
+  "title": "QAQ authenticated claims",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject",
+    "tenant_id",
+    "projects",
+    "orgs",
+    "scopes",
+    "global_write",
+    "all_access"
+  ],
+  "properties": {
+    "subject": {
+      "$ref": "common.schema.json#/$defs/Identity"
+    },
+    "tenant_id": {
+      "$ref": "common.schema.json#/$defs/TenantId"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/ProjectId"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "orgs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/OrgId"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "knowledge:read",
+          "knowledge:write",
+          "feedback:read",
+          "feedback:write",
+          "upload:write",
+          "jobs:read",
+          "jobs:cancel",
+          "admin:read",
+          "admin:write"
+        ]
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "global_write": {
+      "type": "boolean",
+      "default": false,
+      "description": "Must be explicitly true before the identity may write global scope."
+    },
+    "all_access": {
+      "type": "boolean",
+      "default": false,
+      "description": "Internal all-access identity only; never inferred from a normal plugin token."
+    }
+  },
+  "$comment": "Authorization predicates remain AllAccess, global read, project membership, org membership, and explicit global_write."
+}

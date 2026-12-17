@@ -1,0 +1,12 @@
+version: v2
+modules:
+  - path: api/proto
+lint:
+  use:
+    - STANDARD
+  except:
+    # WorkerCommand 是接口冻结文档指定的服务名，不能为了 lint 规则改名。
+    - SERVICE_SUFFIX
+breaking:
+  use:
+    - FILE

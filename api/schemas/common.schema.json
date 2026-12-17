@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "QAQ common JSON Schema definitions",
+  "$comment": "Shared primitive definitions. Every object definition closes additional properties.",
+  "$defs": {
+    "SchemaVersion": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "default": "1",
+      "description": "Message schema version; breaking changes require a new major API path."
+    },
+    "TenantId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "description": "Tenant namespace identifier."
+    },
+    "ProjectId": {
+      "type": "string",
+      "pattern": "^(?:|[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$",
+      "description": "Project identifier; the empty string denotes an unscoped/global request."
+    },
+    "OrgId": {
+      "type": "string",
+      "pattern": "^(?:|[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$",
+      "description": "Organization identifier; the empty string denotes an unscoped/global request."
+    },
+    "Identity": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "description": "Authenticated user subject or service identity."
+    },
+    "RequestId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "TraceId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "PolicyId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "PolicyVersion": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "ConfigHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Lower-case SHA-256 of the canonical compiled policy configuration."
+    },
+    "KnowledgeProfileId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Knowledge governance profile identifier."
+    },
+    "KnowledgeProfileVersion": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$",
+      "description": "Compiled knowledge governance profile version."
+    },
+    "KnowledgeConfigHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Lower-case SHA-256 of the canonical compiled knowledge profile configuration."
+    },
+    "Sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "PrevHash": {
+      "type": "string",
+      "pattern": "^(?:|[a-f0-9]{64})$",
+      "description": "Empty only for the genesis event of a tenant event chain."
+    },
+    "SourceRef": {
+      "type": "string",
+      "pattern": "^[^#]+#[^#]*~[0-9]+$",
+      "description": "Canonical source reference path#section~block; section may be empty."
+    },
+    "Scope": {
+      "type": "string",
+      "pattern": "^(?:global|org:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|project:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+    },
+    "DateTime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "Date": {
+      "type": "string",
+      "format": "date"
+    },
+    "VisibilityFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "include_global",
+        "project_ids",
+        "org_ids"
+      ],
+      "properties": {
+        "include_global": {
+          "type": "boolean",
+          "default": true
+        },
+        "project_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProjectId"
+          },
+          "uniqueItems": true,
+          "default": []
+        },
+        "org_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OrgId"
+          },
+          "uniqueItems": true,
+          "default": []
+        }
+      },
+      "description": "Requested visibility is intersected with authenticated claims; it never grants access."
+    },
+    "VersionedMessage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "#/$defs/SchemaVersion"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/VersionedMessage"
+}

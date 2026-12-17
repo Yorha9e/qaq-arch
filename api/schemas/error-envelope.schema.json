@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "error-envelope.schema.json",
+  "title": "QAQ unified error envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "error": {
+      "$ref": "#/$defs/ErrorDetail"
+    }
+  },
+  "$defs": {
+    "ErrorCode": {
+      "type": "string",
+      "enum": [
+        "unauthorized",
+        "forbidden",
+        "bad_request",
+        "unsupported_filter",
+        "unsupported_format",
+        "validation_failed",
+        "not_found",
+        "conflict",
+        "version_conflict",
+        "idempotency_conflict",
+        "ambiguous_source_ref",
+        "rate_limited",
+        "worker_unavailable",
+        "index_unavailable",
+        "embedding_unavailable",
+        "fact_store_unavailable",
+        "request_timeout",
+        "embedding_timeout",
+        "legacy_sync_timeout",
+        "internal"
+      ]
+    },
+    "FieldError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ResolveCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "version",
+        "source_ref",
+        "citation"
+      ],
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_ref": {
+          "$ref": "common.schema.json#/$defs/SourceRef"
+        },
+        "citation": {
+          "$ref": "citation-envelope.schema.json"
+        }
+      }
+    },
+    "ErrorDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+          "description": "Required for legacy synchronous write timeouts so the client can recover the accepted job."
+        },
+        "retry_after_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "field_errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldError"
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ResolveCandidate"
+          },
+          "description": "Visible candidates only for ambiguous_source_ref; never include cross-tenant matches."
+        },
+        "current_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "upstream": {
+          "type": "string",
+          "enum": [
+            "qaqd",
+            "qaq-worker",
+            "qaq-index",
+            "embedding",
+            "fact_store"
+          ]
+        },
+        "adapter": {
+          "type": "string",
+          "enum": [
+            "legacy_sync",
+            "async_job",
+            "search",
+            "fetch",
+            "upload",
+            "admin"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "ErrorDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "retryable",
+        "request_id",
+        "details"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "request_id": {
+          "$ref": "common.schema.json#/$defs/RequestId"
+        },
+        "details": {
+          "$ref": "#/$defs/ErrorDetails"
+        }
+      }
+    },
+    "LegacySyncTimeoutError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "common.schema.json#/$defs/SchemaVersion"
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message",
+            "retryable",
+            "request_id",
+            "details"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "request_timeout",
+                "embedding_timeout",
+                "legacy_sync_timeout"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "retryable": {
+              "const": true
+            },
+            "request_id": {
+              "$ref": "common.schema.json#/$defs/RequestId"
+            },
+            "details": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "job_id",
+                "adapter"
+              ],
+              "properties": {
+                "job_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                },
+                "adapter": {
+                  "const": "legacy_sync"
+                }
+              }
+            }
+          }
+        }
+      },
+      "$comment": "Legacy synchronous adapters return HTTP 504 with details.job_id; the same idempotency key can recover the job."
+    }
+  }
+}

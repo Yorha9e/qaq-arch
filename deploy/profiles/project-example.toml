@@ -1,0 +1,15 @@
+schema_version = "1"
+policy_id = "project-example"
+
+# Explicit project-level truncation; 0 would disable truncation.
+search_inline_text_max_chars = 1200
+fetch_evidence_text_max_chars = 16000
+fetch_document_text_max_chars = 64000
+fetch_document_page_size = 20
+
+[upload]
+max_bytes = 20971520
+require_checksum = true
+
+[compatibility]
+allow_legacy_sync = true

@@ -1,0 +1,3293 @@
+{
+  "corpus": {
+    "entries": [
+      {
+        "id": "e_2045d72e5f70c2956ed2e742",
+        "content_hash": "2045d72e5f70c2956ed2e742d421f9264601dafbd9afb31a7cf76a6739e0fed5",
+        "path": "docs/alpha.md",
+        "section": "超时",
+        "block_idx": 1,
+        "quote_prefix": "超时 timeout 60 秒",
+        "quote_suffix": "超时 timeout 60 秒",
+        "text": "超时 timeout 60 秒",
+        "scope": "project:proj-alpha",
+        "project_id": "proj-alpha",
+        "status": "active",
+        "source_type": "formal",
+        "source_file_hash": "c3f1ab7d16a46120e68c85ae5b44d7d21037ca34a50a89d4f582ca122bd0f69a",
+        "version": 1,
+        "supersedes_id": "",
+        "created_seq": 1,
+        "updated_seq": 0
+      },
+      {
+        "id": "e_6b187546d37fab9817c4004b",
+        "content_hash": "6b187546d37fab9817c4004b5f26cdd11ec1da4b9019017acef76c96439684e1",
+        "path": "docs/gamma.md",
+        "section": "构建",
+        "block_idx": 0,
+        "quote_prefix": "构建命令 make build",
+        "quote_suffix": "构建命令 make build",
+        "text": "构建命令 make build",
+        "scope": "project:proj-beta",
+        "project_id": "proj-beta",
+        "status": "active",
+        "source_type": "project_doc",
+        "source_file_hash": "47de2712652b527e098aa3c3e5a923753bbf2c179c8c3a8594cbc66b2d8be84a",
+        "version": 1,
+        "supersedes_id": "",
+        "created_seq": 3,
+        "updated_seq": 0
+      },
+      {
+        "id": "e_718c6d57f3000f7ad3044f36",
+        "content_hash": "718c6d57f3000f7ad3044f361a1e6a54429407c78545056b85516a150b47434c",
+        "path": "docs/alpha.md",
+        "section": "构建",
+        "block_idx": 0,
+        "quote_prefix": "构建命令 make build ",
+        "quote_suffix": "令 make build new",
+        "text": "构建命令 make build new",
+        "scope": "project:proj-alpha",
+        "project_id": "proj-alpha",
+        "status": "active",
+        "source_type": "formal",
+        "source_file_hash": "c3f1ab7d16a46120e68c85ae5b44d7d21037ca34a50a89d4f582ca122bd0f69a",
+        "version": 2,
+        "supersedes_id": "",
+        "created_seq": 4,
+        "updated_seq": 0
+      },
+      {
+        "id": "e_74718d75a5973c0a5c7805fc",
+        "content_hash": "74718d75a5973c0a5c7805fcba091ca422e6d40c852787bc2d19af0ea41354b0",
+        "path": "docs/beta.md",
+        "section": "评审",
+        "block_idx": 0,
+        "quote_prefix": "评审 rate-limit 日志",
+        "quote_suffix": "评审 rate-limit 日志",
+        "text": "评审 rate-limit 日志",
+        "scope": "project:proj-alpha",
+        "project_id": "proj-alpha",
+        "status": "active",
+        "source_type": "meeting",
+        "source_file_hash": "6caa03fb6f9ad03d0384e45a0ead1025b58f33ebb0171a4345d3e0922f5d91db",
+        "version": 1,
+        "supersedes_id": "",
+        "created_seq": 2,
+        "updated_seq": 0
+      },
+      {
+        "id": "e_a1c1611ea1f0c54e07905121",
+        "content_hash": "a1c1611ea1f0c54e07905121fb8b7e3bd19657ec21c9a28a3f8a055db4bebc1b",
+        "path": "docs/alpha.md",
+        "section": "版本",
+        "block_idx": 2,
+        "quote_prefix": "版本 v1.2.3 发布",
+        "quote_suffix": "版本 v1.2.3 发布",
+        "text": "版本 v1.2.3 发布",
+        "scope": "project:proj-alpha",
+        "project_id": "proj-alpha",
+        "status": "active",
+        "source_type": "formal",
+        "source_file_hash": "c3f1ab7d16a46120e68c85ae5b44d7d21037ca34a50a89d4f582ca122bd0f69a",
+        "version": 1,
+        "supersedes_id": "",
+        "created_seq": 1,
+        "updated_seq": 0
+      },
+      {
+        "id": "e_a2979668f16215f1bd1c942a",
+        "content_hash": "a2979668f16215f1bd1c942ace1899b71509c6166bff9e58201e6d62c4266d63",
+        "path": "docs/alpha.md",
+        "section": "日期",
+        "block_idx": 3,
+        "quote_prefix": "日期 2024-03-15 生效",
+        "quote_suffix": "日期 2024-03-15 生效",
+        "text": "日期 2024-03-15 生效",
+        "scope": "project:proj-alpha",
+        "project_id": "proj-alpha",
+        "status": "active",
+        "source_type": "formal",
+        "source_file_hash": "c3f1ab7d16a46120e68c85ae5b44d7d21037ca34a50a89d4f582ca122bd0f69a",
+        "version": 1,
+        "supersedes_id": "",
+        "created_seq": 1,
+        "updated_seq": 0
+      },
+      {
+        "id": "e_abc924c4931759a515280355",
+        "content_hash": "abc924c4931759a5152803551107990ee5872bc1d5c32feafe3f4b32540a59c5",
+        "path": "docs/alpha.md",
+        "section": "构建",
+        "block_idx": 0,
+        "quote_prefix": "构建命令 make build",
+        "quote_suffix": "构建命令 make build",
+        "text": "构建命令 make build",
+        "scope": "project:proj-alpha",
+        "project_id": "proj-alpha",
+        "status": "historical",
+        "source_type": "formal",
+        "source_file_hash": "5257322a6e5befcae66d4f766349700db0e6d1bc9d6450959bc017165b66aa11",
+        "version": 1,
+        "supersedes_id": "",
+        "created_seq": 1,
+        "updated_seq": 3
+      }
+    ],
+    "chunks": [
+      {
+        "chunk_id": "c_2045d72e5f70c2956ed2e742",
+        "text": "超时 timeout 60 秒",
+        "entry_ids": [
+          "e_2045d72e5f70c2956ed2e742"
+        ],
+        "project_id": "proj-alpha",
+        "scope": "project:proj-alpha",
+        "status": "active"
+      },
+      {
+        "chunk_id": "c_6b187546d37fab9817c4004b",
+        "text": "构建命令 make build",
+        "entry_ids": [
+          "e_6b187546d37fab9817c4004b"
+        ],
+        "project_id": "proj-beta",
+        "scope": "project:proj-beta",
+        "status": "active"
+      },
+      {
+        "chunk_id": "c_718c6d57f3000f7ad3044f36",
+        "text": "构建命令 make build new",
+        "entry_ids": [
+          "e_718c6d57f3000f7ad3044f36"
+        ],
+        "project_id": "proj-alpha",
+        "scope": "project:proj-alpha",
+        "status": "active"
+      },
+      {
+        "chunk_id": "c_74718d75a5973c0a5c7805fc",
+        "text": "评审 rate-limit 日志",
+        "entry_ids": [
+          "e_74718d75a5973c0a5c7805fc"
+        ],
+        "project_id": "proj-alpha",
+        "scope": "project:proj-alpha",
+        "status": "active"
+      },
+      {
+        "chunk_id": "c_a1c1611ea1f0c54e07905121",
+        "text": "版本 v1.2.3 发布",
+        "entry_ids": [
+          "e_a1c1611ea1f0c54e07905121"
+        ],
+        "project_id": "proj-alpha",
+        "scope": "project:proj-alpha",
+        "status": "active"
+      },
+      {
+        "chunk_id": "c_a2979668f16215f1bd1c942a",
+        "text": "日期 2024-03-15 生效",
+        "entry_ids": [
+          "e_a2979668f16215f1bd1c942a"
+        ],
+        "project_id": "proj-alpha",
+        "scope": "project:proj-alpha",
+        "status": "active"
+      },
+      {
+        "chunk_id": "c_abc924c4931759a515280355",
+        "text": "构建命令 make build",
+        "entry_ids": [
+          "e_abc924c4931759a515280355"
+        ],
+        "project_id": "proj-alpha",
+        "scope": "project:proj-alpha",
+        "status": "historical"
+      }
+    ],
+    "vectors": [
+      {
+        "chunk_id": "c_2045d72e5f70c2956ed2e742",
+        "embedding_base64": "AAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "dim": 16
+      },
+      {
+        "chunk_id": "c_6b187546d37fab9817c4004b",
+        "embedding_base64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "dim": 16
+      },
+      {
+        "chunk_id": "c_718c6d57f3000f7ad3044f36",
+        "embedding_base64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "dim": 16
+      },
+      {
+        "chunk_id": "c_74718d75a5973c0a5c7805fc",
+        "embedding_base64": "AAAAAAAAAADzBDU/8wQ1PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "dim": 16
+      },
+      {
+        "chunk_id": "c_a1c1611ea1f0c54e07905121",
+        "embedding_base64": "AAAAAAAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "dim": 16
+      },
+      {
+        "chunk_id": "c_a2979668f16215f1bd1c942a",
+        "embedding_base64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "dim": 16
+      },
+      {
+        "chunk_id": "c_abc924c4931759a515280355",
+        "embedding_base64": "AACAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "dim": 16
+      }
+    ],
+    "relations": [
+      {
+        "from_id": "e_2045d72e5f70c2956ed2e742",
+        "relation": "conflict",
+        "to_id": "e_74718d75a5973c0a5c7805fc"
+      },
+      {
+        "from_id": "e_6b187546d37fab9817c4004b",
+        "relation": "alias",
+        "to_id": "e_2045d72e5f70c2956ed2e742"
+      },
+      {
+        "from_id": "e_718c6d57f3000f7ad3044f36",
+        "relation": "supersede",
+        "to_id": "e_abc924c4931759a515280355"
+      },
+      {
+        "from_id": "e_74718d75a5973c0a5c7805fc",
+        "relation": "conflict",
+        "to_id": "e_2045d72e5f70c2956ed2e742"
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "wall_ts": 1796472990428,
+        "actor": "golden",
+        "payload": "{\"aliases\":null,\"entry_ids\":[\"e_abc924c4931759a515280355\",\"e_2045d72e5f70c2956ed2e742\",\"e_a1c1611ea1f0c54e07905121\",\"e_a2979668f16215f1bd1c942a\"],\"format\":\"md\",\"op\":\"ingest\",\"path\":\"docs/alpha.md\",\"project_id\":\"proj-alpha\",\"scope\":\"project:proj-alpha\",\"source_file_hash\":\"5257322a6e5befcae66d4f766349700db0e6d1bc9d6450959bc017165b66aa11\",\"source_type\":\"formal\",\"superseded\":null,\"version\":1}",
+        "prev_hash": "",
+        "hash": "d30d9aabba1baca1fdf1dce329ecec7205c3529a9201bf0d1d7eadd63a56f759"
+      },
+      {
+        "seq": 2,
+        "wall_ts": 1796472990440,
+        "actor": "golden",
+        "payload": "{\"aliases\":null,\"entry_ids\":[\"e_74718d75a5973c0a5c7805fc\"],\"format\":\"md\",\"op\":\"ingest\",\"path\":\"docs/beta.md\",\"project_id\":\"proj-alpha\",\"scope\":\"project:proj-alpha\",\"source_file_hash\":\"6caa03fb6f9ad03d0384e45a0ead1025b58f33ebb0171a4345d3e0922f5d91db\",\"source_type\":\"meeting\",\"superseded\":null,\"version\":1}",
+        "prev_hash": "d30d9aabba1baca1fdf1dce329ecec7205c3529a9201bf0d1d7eadd63a56f759",
+        "hash": "abe9d52c1601b5f2aeb2a61b103ef5ca83cc41e03d0bc7cf3d6d9ce4011dfde6"
+      },
+      {
+        "seq": 3,
+        "wall_ts": 1796472990452,
+        "actor": "golden",
+        "payload": "{\"aliases\":null,\"entry_ids\":[\"e_6b187546d37fab9817c4004b\"],\"format\":\"md\",\"op\":\"ingest\",\"path\":\"docs/gamma.md\",\"project_id\":\"proj-beta\",\"scope\":\"project:proj-beta\",\"source_file_hash\":\"47de2712652b527e098aa3c3e5a923753bbf2c179c8c3a8594cbc66b2d8be84a\",\"source_type\":\"project_doc\",\"superseded\":null,\"version\":1}",
+        "prev_hash": "abe9d52c1601b5f2aeb2a61b103ef5ca83cc41e03d0bc7cf3d6d9ce4011dfde6",
+        "hash": "d3c3af1759317ce2272737e5dc14eba79d9a8c83eee773dc9de95065a57a11bd"
+      },
+      {
+        "seq": 4,
+        "wall_ts": 1796472990475,
+        "actor": "golden",
+        "payload": "{\"aliases\":null,\"entry_ids\":[\"e_718c6d57f3000f7ad3044f36\"],\"format\":\"md\",\"op\":\"ingest\",\"path\":\"docs/alpha.md\",\"project_id\":\"proj-alpha\",\"scope\":\"project:proj-alpha\",\"source_file_hash\":\"c3f1ab7d16a46120e68c85ae5b44d7d21037ca34a50a89d4f582ca122bd0f69a\",\"source_type\":\"formal\",\"superseded\":[\"e_abc924c4931759a515280355\"],\"version\":2}",
+        "prev_hash": "d3c3af1759317ce2272737e5dc14eba79d9a8c83eee773dc9de95065a57a11bd",
+        "hash": "4c98365d40756a167a2ace0bc187a6be13f36add043ffbd580b4df1e56bd5235"
+      }
+    ]
+  },
+  "queries": [
+    {
+      "id": "mixed",
+      "query": "构建 超时",
+      "project_id": "",
+      "scope": "",
+      "k": 20,
+      "min_sim": 0.55,
+      "pool_size": 7,
+      "folded": 1,
+      "raw_candidates": [
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "rank": 1,
+          "sim": 0.7071067811865475,
+          "rrf": 0.04918032786885246,
+          "bm25": 1.7429800422837864,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "title"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#超时~1",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_74718d75a5973c0a5c7805fc",
+            "e_74718d75a5973c0a5c7805fc"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_6b187546d37fab9817c4004b",
+          "entry_id": "e_6b187546d37fab9817c4004b",
+          "rank": 2,
+          "sim": 0.7071067811865475,
+          "rrf": 0.04838709677419355,
+          "bm25": 0.7852295082337147,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "title"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "project_doc",
+          "scope": "project:proj-beta",
+          "project_id": "proj-beta",
+          "source_ref": "docs/gamma.md#构建~0",
+          "canonical_id": "e_2045d72e5f70c2956ed2e742",
+          "alias": true,
+          "folded_into": "c_2045d72e5f70c2956ed2e742",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "rank": 3,
+          "sim": 0.7071067811865475,
+          "rrf": 0.047371031746031744,
+          "bm25": 0.7218883315131973,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "title"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 2,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "rank": 4,
+          "sim": 0.7071067811865475,
+          "rrf": 0.04688263125763126,
+          "bm25": 0.7852295082337147,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "title"
+          ],
+          "qualified": true,
+          "status": "historical",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "drifted"
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "rank": 5,
+          "sim": 0.7071067811865475,
+          "rrf": 0.015625,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#日期~3",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "rank": 6,
+          "sim": 0,
+          "rrf": 0.015151515151515152,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "meeting",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/beta.md#评审~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_2045d72e5f70c2956ed2e742",
+            "e_2045d72e5f70c2956ed2e742"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "rank": 7,
+          "sim": 0,
+          "rrf": 0.014925373134328358,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#版本~2",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        }
+      ],
+      "hits_all": [
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "text": "超时 timeout 60 秒",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_74718d75a5973c0a5c7805fc",
+              "e_74718d75a5973c0a5c7805fc"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#超时~1",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04918032786885246,
+            "bm25": 1.7429800422837864,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.047371031746031744,
+            "bm25": 0.7218883315131973,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04688263125763126,
+            "bm25": 0.7852295082337147,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015625,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "text": "评审 rate-limit 日志",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "meeting",
+            "auth": 0.7,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_2045d72e5f70c2956ed2e742",
+              "e_2045d72e5f70c2956ed2e742"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/beta.md#评审~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015151515151515152,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "text": "版本 v1.2.3 发布",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#版本~2",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.014925373134328358,
+            "qualified": false
+          }
+        }
+      ],
+      "hits_qualified": [
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "text": "超时 timeout 60 秒",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_74718d75a5973c0a5c7805fc",
+              "e_74718d75a5973c0a5c7805fc"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#超时~1",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04918032786885246,
+            "bm25": 1.7429800422837864,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.047371031746031744,
+            "bm25": 0.7218883315131973,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04688263125763126,
+            "bm25": 0.7852295082337147,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015625,
+            "qualified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "entity",
+      "query": "rate-limit",
+      "project_id": "",
+      "scope": "",
+      "k": 20,
+      "min_sim": 0.55,
+      "pool_size": 7,
+      "folded": 1,
+      "raw_candidates": [
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "rank": 1,
+          "sim": 0,
+          "rrf": 0.0479384003974168,
+          "bm25": 1.9284660940808787,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "entity"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "meeting",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/beta.md#评审~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_2045d72e5f70c2956ed2e742",
+            "e_2045d72e5f70c2956ed2e742"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_6b187546d37fab9817c4004b",
+          "entry_id": "e_6b187546d37fab9817c4004b",
+          "rank": 2,
+          "sim": 1,
+          "rrf": 0.01639344262295082,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "project_doc",
+          "scope": "project:proj-beta",
+          "project_id": "proj-beta",
+          "source_ref": "docs/gamma.md#构建~0",
+          "canonical_id": "e_2045d72e5f70c2956ed2e742",
+          "alias": true,
+          "folded_into": "c_2045d72e5f70c2956ed2e742",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "rank": 3,
+          "sim": 1,
+          "rrf": 0.016129032258064516,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 2,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "rank": 4,
+          "sim": 1,
+          "rrf": 0.015873015873015872,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#日期~3",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "rank": 5,
+          "sim": 1,
+          "rrf": 0.015625,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": true,
+          "status": "historical",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "drifted"
+        },
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "rank": 6,
+          "sim": 0,
+          "rrf": 0.015384615384615385,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#超时~1",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_74718d75a5973c0a5c7805fc",
+            "e_74718d75a5973c0a5c7805fc"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "rank": 7,
+          "sim": 0,
+          "rrf": 0.014925373134328358,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#版本~2",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        }
+      ],
+      "hits_all": [
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "text": "评审 rate-limit 日志",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "meeting",
+            "auth": 0.7,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_2045d72e5f70c2956ed2e742",
+              "e_2045d72e5f70c2956ed2e742"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/beta.md#评审~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "entity"
+            ],
+            "rrf": 0.0479384003974168,
+            "bm25": 1.9284660940808787,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.016129032258064516,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015873015873015872,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 1,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015625,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "text": "超时 timeout 60 秒",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_74718d75a5973c0a5c7805fc",
+              "e_74718d75a5973c0a5c7805fc"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#超时~1",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015384615384615385,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "text": "版本 v1.2.3 发布",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#版本~2",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.014925373134328358,
+            "qualified": false
+          }
+        }
+      ],
+      "hits_qualified": [
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "text": "评审 rate-limit 日志",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "meeting",
+            "auth": 0.7,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_2045d72e5f70c2956ed2e742",
+              "e_2045d72e5f70c2956ed2e742"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/beta.md#评审~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "entity"
+            ],
+            "rrf": 0.0479384003974168,
+            "bm25": 1.9284660940808787,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.016129032258064516,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015873015873015872,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 1,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015625,
+            "qualified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "version",
+      "query": "v1.2.3 发布",
+      "project_id": "",
+      "scope": "",
+      "k": 20,
+      "min_sim": 0.55,
+      "pool_size": 7,
+      "folded": 1,
+      "raw_candidates": [
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "rank": 1,
+          "sim": 1,
+          "rrf": 0.06557377049180328,
+          "bm25": 3.8569321881617573,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "entity",
+            "time"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#版本~2",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "rank": 2,
+          "sim": 0,
+          "rrf": 0.016129032258064516,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#超时~1",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_74718d75a5973c0a5c7805fc",
+            "e_74718d75a5973c0a5c7805fc"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_6b187546d37fab9817c4004b",
+          "entry_id": "e_6b187546d37fab9817c4004b",
+          "rank": 3,
+          "sim": 0,
+          "rrf": 0.015873015873015872,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "project_doc",
+          "scope": "project:proj-beta",
+          "project_id": "proj-beta",
+          "source_ref": "docs/gamma.md#构建~0",
+          "canonical_id": "e_2045d72e5f70c2956ed2e742",
+          "alias": true,
+          "folded_into": "c_2045d72e5f70c2956ed2e742",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "rank": 4,
+          "sim": 0,
+          "rrf": 0.015625,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 2,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "rank": 5,
+          "sim": 0,
+          "rrf": 0.015384615384615385,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "meeting",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/beta.md#评审~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_2045d72e5f70c2956ed2e742",
+            "e_2045d72e5f70c2956ed2e742"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "rank": 6,
+          "sim": 0,
+          "rrf": 0.015151515151515152,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#日期~3",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "rank": 7,
+          "sim": 0,
+          "rrf": 0.014925373134328358,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "historical",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "drifted"
+        }
+      ],
+      "hits_all": [
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "text": "版本 v1.2.3 发布",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#版本~2",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "entity",
+              "time"
+            ],
+            "rrf": 0.06557377049180328,
+            "bm25": 3.8569321881617573,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "text": "超时 timeout 60 秒",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_74718d75a5973c0a5c7805fc",
+              "e_74718d75a5973c0a5c7805fc"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#超时~1",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.016129032258064516,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015625,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "text": "评审 rate-limit 日志",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "meeting",
+            "auth": 0.7,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_2045d72e5f70c2956ed2e742",
+              "e_2045d72e5f70c2956ed2e742"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/beta.md#评审~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015384615384615385,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015151515151515152,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 0,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.014925373134328358,
+            "qualified": false
+          }
+        }
+      ],
+      "hits_qualified": [
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "text": "版本 v1.2.3 发布",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#版本~2",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "entity",
+              "time"
+            ],
+            "rrf": 0.06557377049180328,
+            "bm25": 3.8569321881617573,
+            "qualified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "date",
+      "query": "2024-03-15 生效",
+      "project_id": "",
+      "scope": "",
+      "k": 20,
+      "min_sim": 0.55,
+      "pool_size": 7,
+      "folded": 1,
+      "raw_candidates": [
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "rank": 1,
+          "sim": 1,
+          "rrf": 0.06381141627043267,
+          "bm25": 6.360177870172035,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "entity",
+            "time"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#日期~3",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_6b187546d37fab9817c4004b",
+          "entry_id": "e_6b187546d37fab9817c4004b",
+          "rank": 2,
+          "sim": 1,
+          "rrf": 0.03252247488101534,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "project_doc",
+          "scope": "project:proj-beta",
+          "project_id": "proj-beta",
+          "source_ref": "docs/gamma.md#构建~0",
+          "canonical_id": "e_2045d72e5f70c2956ed2e742",
+          "alias": true,
+          "folded_into": "c_2045d72e5f70c2956ed2e742",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "rank": 3,
+          "sim": 1,
+          "rrf": 0.03200204813108039,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 2,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "rank": 4,
+          "sim": 0,
+          "rrf": 0.03177805800756621,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#超时~1",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_74718d75a5973c0a5c7805fc",
+            "e_74718d75a5973c0a5c7805fc"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "rank": 5,
+          "sim": 0,
+          "rrf": 0.030776515151515152,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "meeting",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/beta.md#评审~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_2045d72e5f70c2956ed2e742",
+            "e_2045d72e5f70c2956ed2e742"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "rank": 6,
+          "sim": 0,
+          "rrf": 0.030309988518943745,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#版本~2",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "rank": 7,
+          "sim": 1,
+          "rrf": 0.015625,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": true,
+          "status": "historical",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "drifted"
+        }
+      ],
+      "hits_all": [
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "entity",
+              "time"
+            ],
+            "rrf": 0.06381141627043267,
+            "bm25": 6.360177870172035,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.03200204813108039,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "text": "超时 timeout 60 秒",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_74718d75a5973c0a5c7805fc",
+              "e_74718d75a5973c0a5c7805fc"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#超时~1",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.03177805800756621,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "text": "评审 rate-limit 日志",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "meeting",
+            "auth": 0.7,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_2045d72e5f70c2956ed2e742",
+              "e_2045d72e5f70c2956ed2e742"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/beta.md#评审~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.030776515151515152,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "text": "版本 v1.2.3 发布",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#版本~2",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.030309988518943745,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 1,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015625,
+            "qualified": true
+          }
+        }
+      ],
+      "hits_qualified": [
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "entity",
+              "time"
+            ],
+            "rrf": 0.06381141627043267,
+            "bm25": 6.360177870172035,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.03200204813108039,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 1,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015625,
+            "qualified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "latest",
+      "query": "最新的规则",
+      "project_id": "",
+      "scope": "",
+      "k": 20,
+      "min_sim": 0.55,
+      "pool_size": 7,
+      "folded": 1,
+      "raw_candidates": [
+        {
+          "chunk_id": "c_6b187546d37fab9817c4004b",
+          "entry_id": "e_6b187546d37fab9817c4004b",
+          "rank": 1,
+          "sim": 1,
+          "rrf": 0.03252247488101534,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "project_doc",
+          "scope": "project:proj-beta",
+          "project_id": "proj-beta",
+          "source_ref": "docs/gamma.md#构建~0",
+          "canonical_id": "e_2045d72e5f70c2956ed2e742",
+          "alias": true,
+          "folded_into": "c_2045d72e5f70c2956ed2e742",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "rank": 2,
+          "sim": 1,
+          "rrf": 0.03200204813108039,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 2,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "rank": 3,
+          "sim": 0,
+          "rrf": 0.03177805800756621,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#超时~1",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_74718d75a5973c0a5c7805fc",
+            "e_74718d75a5973c0a5c7805fc"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "rank": 4,
+          "sim": 1,
+          "rrf": 0.031024531024531024,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#日期~3",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "rank": 5,
+          "sim": 0,
+          "rrf": 0.030776515151515152,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "meeting",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/beta.md#评审~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_2045d72e5f70c2956ed2e742",
+            "e_2045d72e5f70c2956ed2e742"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "rank": 6,
+          "sim": 0,
+          "rrf": 0.030309988518943745,
+          "bm25": 0,
+          "matched_by": [
+            "dense",
+            "time"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#版本~2",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "rank": 7,
+          "sim": 1,
+          "rrf": 0.015625,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": true,
+          "status": "historical",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "drifted"
+        }
+      ],
+      "hits_all": [
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.03200204813108039,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "text": "超时 timeout 60 秒",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_74718d75a5973c0a5c7805fc",
+              "e_74718d75a5973c0a5c7805fc"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#超时~1",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.03177805800756621,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.031024531024531024,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "text": "评审 rate-limit 日志",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "meeting",
+            "auth": 0.7,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_2045d72e5f70c2956ed2e742",
+              "e_2045d72e5f70c2956ed2e742"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/beta.md#评审~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.030776515151515152,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "text": "版本 v1.2.3 发布",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#版本~2",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.030309988518943745,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 1,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015625,
+            "qualified": true
+          }
+        }
+      ],
+      "hits_qualified": [
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.03200204813108039,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense",
+              "time"
+            ],
+            "rrf": 0.031024531024531024,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 1,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015625,
+            "qualified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "query": "构建",
+      "project_id": "proj-alpha",
+      "scope": "",
+      "k": 20,
+      "min_sim": 0.55,
+      "pool_size": 6,
+      "folded": 0,
+      "raw_candidates": [
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "rank": 1,
+          "sim": 1,
+          "rrf": 0.04891591750396616,
+          "bm25": 0.7218883315131973,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "title"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 2,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "rank": 2,
+          "sim": 1,
+          "rrf": 0.04839549075403121,
+          "bm25": 0.7852295082337147,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "title"
+          ],
+          "qualified": true,
+          "status": "historical",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "drifted"
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "rank": 3,
+          "sim": 1,
+          "rrf": 0.016129032258064516,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#日期~3",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "rank": 4,
+          "sim": 0,
+          "rrf": 0.015625,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#超时~1",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_74718d75a5973c0a5c7805fc",
+            "e_74718d75a5973c0a5c7805fc"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "rank": 5,
+          "sim": 0,
+          "rrf": 0.015384615384615385,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "meeting",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/beta.md#评审~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_2045d72e5f70c2956ed2e742",
+            "e_2045d72e5f70c2956ed2e742"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "rank": 6,
+          "sim": 0,
+          "rrf": 0.015151515151515152,
+          "bm25": 0,
+          "matched_by": [
+            "dense"
+          ],
+          "qualified": false,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#版本~2",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        }
+      ],
+      "hits_all": [
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04891591750396616,
+            "bm25": 0.7218883315131973,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 1,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04839549075403121,
+            "bm25": 0.7852295082337147,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.016129032258064516,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "text": "超时 timeout 60 秒",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_74718d75a5973c0a5c7805fc",
+              "e_74718d75a5973c0a5c7805fc"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#超时~1",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015625,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "text": "评审 rate-limit 日志",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "meeting",
+            "auth": 0.7,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_2045d72e5f70c2956ed2e742",
+              "e_2045d72e5f70c2956ed2e742"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/beta.md#评审~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015384615384615385,
+            "qualified": false
+          }
+        },
+        {
+          "chunk_id": "c_a1c1611ea1f0c54e07905121",
+          "entry_id": "e_a1c1611ea1f0c54e07905121",
+          "text": "版本 v1.2.3 发布",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#版本~2",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.015151515151515152,
+            "qualified": false
+          }
+        }
+      ],
+      "hits_qualified": [
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04891591750396616,
+            "bm25": 0.7218883315131973,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 1,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04839549075403121,
+            "bm25": 0.7852295082337147,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_a2979668f16215f1bd1c942a",
+          "entry_id": "e_a2979668f16215f1bd1c942a",
+          "text": "日期 2024-03-15 生效",
+          "sim": 1,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#日期~3",
+            "date": "2026-12-05",
+            "matched_by": [
+              "dense"
+            ],
+            "rrf": 0.016129032258064516,
+            "qualified": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "small-k",
+      "query": "构建 超时 rate-limit",
+      "project_id": "",
+      "scope": "",
+      "k": 3,
+      "min_sim": 0.55,
+      "pool_size": 5,
+      "folded": 1,
+      "raw_candidates": [
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "rank": 1,
+          "sim": 0.7071067811865475,
+          "rrf": 0.04891591750396616,
+          "bm25": 1.7429800422837864,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "title"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#超时~1",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_74718d75a5973c0a5c7805fc",
+            "e_74718d75a5973c0a5c7805fc"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_6b187546d37fab9817c4004b",
+          "entry_id": "e_6b187546d37fab9817c4004b",
+          "rank": 2,
+          "sim": 0.7071067811865475,
+          "rrf": 0.048131080389144903,
+          "bm25": 0.7852295082337147,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "title"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "project_doc",
+          "scope": "project:proj-beta",
+          "project_id": "proj-beta",
+          "source_ref": "docs/gamma.md#构建~0",
+          "canonical_id": "e_2045d72e5f70c2956ed2e742",
+          "alias": true,
+          "folded_into": "c_2045d72e5f70c2956ed2e742",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "rank": 3,
+          "sim": 0.7071067811865475,
+          "rrf": 0.04713064713064713,
+          "bm25": 0.7218883315131973,
+          "matched_by": [
+            "bm25",
+            "dense",
+            "title"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 2,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "rank": 4,
+          "sim": 0,
+          "rrf": 0.03278688524590164,
+          "bm25": 1.9284660940808787,
+          "matched_by": [
+            "bm25",
+            "entity"
+          ],
+          "qualified": true,
+          "status": "active",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "meeting",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/beta.md#评审~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": true,
+          "conflict_with": [
+            "e_2045d72e5f70c2956ed2e742",
+            "e_2045d72e5f70c2956ed2e742"
+          ],
+          "anchor_state": "resolved"
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "rank": 5,
+          "sim": 0.7071067811865475,
+          "rrf": 0.03125,
+          "bm25": 0.7852295082337147,
+          "matched_by": [
+            "bm25",
+            "title"
+          ],
+          "qualified": true,
+          "status": "historical",
+          "version": 1,
+          "date": "2026-12-05",
+          "source_type": "formal",
+          "scope": "project:proj-alpha",
+          "project_id": "proj-alpha",
+          "source_ref": "docs/alpha.md#构建~0",
+          "canonical_id": "",
+          "alias": false,
+          "folded_into": "",
+          "conflict": false,
+          "conflict_with": null,
+          "anchor_state": "drifted"
+        }
+      ],
+      "hits_all": [
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "text": "超时 timeout 60 秒",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_74718d75a5973c0a5c7805fc",
+              "e_74718d75a5973c0a5c7805fc"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#超时~1",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04891591750396616,
+            "bm25": 1.7429800422837864,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04713064713064713,
+            "bm25": 0.7218883315131973,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "text": "评审 rate-limit 日志",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "meeting",
+            "auth": 0.7,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_2045d72e5f70c2956ed2e742",
+              "e_2045d72e5f70c2956ed2e742"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/beta.md#评审~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "entity"
+            ],
+            "rrf": 0.03278688524590164,
+            "bm25": 1.9284660940808787,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "title"
+            ],
+            "rrf": 0.03125,
+            "bm25": 0.7852295082337147,
+            "qualified": true
+          }
+        }
+      ],
+      "hits_qualified": [
+        {
+          "chunk_id": "c_2045d72e5f70c2956ed2e742",
+          "entry_id": "e_2045d72e5f70c2956ed2e742",
+          "text": "超时 timeout 60 秒",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_74718d75a5973c0a5c7805fc",
+              "e_74718d75a5973c0a5c7805fc"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#超时~1",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04891591750396616,
+            "bm25": 1.7429800422837864,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_718c6d57f3000f7ad3044f36",
+          "entry_id": "e_718c6d57f3000f7ad3044f36",
+          "text": "构建命令 make build new",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "active",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 2,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "dense",
+              "title"
+            ],
+            "rrf": 0.04713064713064713,
+            "bm25": 0.7218883315131973,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_74718d75a5973c0a5c7805fc",
+          "entry_id": "e_74718d75a5973c0a5c7805fc",
+          "text": "评审 rate-limit 日志",
+          "sim": 0,
+          "meta": {
+            "status": "active",
+            "source_type": "meeting",
+            "auth": 0.7,
+            "anchor_state": "resolved",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": true,
+            "conflict_with": [
+              "e_2045d72e5f70c2956ed2e742",
+              "e_2045d72e5f70c2956ed2e742"
+            ],
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/beta.md#评审~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "entity"
+            ],
+            "rrf": 0.03278688524590164,
+            "bm25": 1.9284660940808787,
+            "qualified": true
+          }
+        },
+        {
+          "chunk_id": "c_abc924c4931759a515280355",
+          "entry_id": "e_abc924c4931759a515280355",
+          "text": "构建命令 make build",
+          "sim": 0.7071067811865475,
+          "meta": {
+            "status": "historical",
+            "source_type": "formal",
+            "auth": 1,
+            "anchor_state": "drifted",
+            "scope": "project:proj-alpha",
+            "project_id": "proj-alpha",
+            "conflict": false,
+            "alias": false,
+            "version": 1,
+            "source_ref": "docs/alpha.md#构建~0",
+            "date": "2026-12-05",
+            "matched_by": [
+              "bm25",
+              "title"
+            ],
+            "rrf": 0.03125,
+            "bm25": 0.7852295082337147,
+            "qualified": true
+          }
+        }
+      ]
+    }
+  ]
+}

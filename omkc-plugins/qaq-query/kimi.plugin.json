@@ -1,0 +1,22 @@
+{
+  "name": "qaq-query",
+  "version": "0.2.0",
+  "description": "QAQ Query Plugin — dual-mode: qaq-arch native /v1/search + legacy /v1/retrieve",
+  "mcpServers": {
+    "qaq-query": {
+      "command": "node",
+      "args": ["./server.mjs"],
+      "env": {
+        "QAQ_BASE_URL": "http://127.0.0.1:18080",
+        "QAQ_TOKEN": "dev-token",
+        "QAQ_API_MODE": "auto",
+        "QAQ_TOOL_NAME": "query",
+        "QAQ_TENANT_ID": "internal",
+        "QAQ_POLICY_ID": "default",
+        "QAQ_KNOWLEDGE_PROFILE_ID": "",
+        "QAQ_TIMEOUT_MS": "120000"
+      },
+      "toolTimeoutMs": 180000
+    }
+  }
+}

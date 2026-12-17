@@ -1,0 +1,78 @@
+# Example Prometheus alert rules for QAQ M4-1 observability.
+# All thresholds are initial M4-1 values to calibrate in M4-4, not hardened SLOs.
+# Keep labels low-cardinality: aggregate by service and never use request, trace,
+# tenant, project, job, or other per-request identifiers.
+groups:
+  - name: qaq-m4-observability
+    rules:
+      # Initial M4-1 threshold; calibrate in M4-4.
+      - alert: QAQReadinessFailing
+        expr: qaq_up == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "QAQ telemetry reports a service is not ready"
+
+      # Initial M4-1 threshold; calibrate in M4-4.
+      - alert: QAQAdminTargetDown
+        expr: up{job=~"qaq.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "QAQ admin metrics target is down"
+          description: "Prometheus cannot scrape a QAQ admin target; check the process and admin listener."
+
+      # Initial M4-1 threshold; calibrate in M4-4.
+      - alert: QAQHigh5xxRatio
+        expr: |
+          sum by (service) (rate(qaq_http_requests_total{status_class="5xx"}[5m]))
+          /
+          sum by (service) (rate(qaq_http_requests_total[5m]))
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "QAQ HTTP 5xx ratio is above the initial threshold"
+
+      # Initial M4-1 threshold; calibrate in M4-4.
+      - alert: QAQHTTPP95LatencyHigh
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, service) (rate(qaq_http_request_duration_seconds_bucket[5m]))
+          ) > 1.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "QAQ HTTP p95 latency is above the initial threshold"
+
+      # Initial M4-1 threshold; calibrate in M4-4.
+      - alert: QAQJobBacklogGrowing
+        expr: sum by (service) (increase(qaq_jobs_backlog[15m])) > 50
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "QAQ job backlog is growing"
+
+      # Initial M4-1 threshold; calibrate in M4-4.
+      - alert: QAQSqliteWALSizeHigh
+        expr: max by (service) (qaq_sqlite_wal_bytes) > 268435456
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "QAQ SQLite WAL is above the initial size threshold"
+
+      # Initial M4-1 threshold; calibrate in M4-4.
+      - alert: QAQTraceExportErrors
+        expr: sum by (service) (rate(qaq_trace_export_errors_total[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "QAQ OTLP trace exports are failing"

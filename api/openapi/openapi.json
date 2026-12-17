@@ -1,0 +1,4018 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "info": {
+    "title": "QAQ Knowledge API",
+    "version": "1.0.0",
+    "description": "QAQ external HTTP/JSON contract. New writes use asynchronous jobs; legacy synchronous write endpoints are retained for one release cycle. All messages are schema-versioned and all protected operations enforce tenant/project/org authorization."
+  },
+  "servers": [
+    {
+      "url": "https://qaq.internal",
+      "description": "Production placeholder; deployers must supply the real trusted endpoint."
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "mutualTLS": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "query"
+    },
+    {
+      "name": "jobs"
+    },
+    {
+      "name": "uploads"
+    },
+    {
+      "name": "legacy"
+    },
+    {
+      "name": "operations"
+    },
+    {
+      "name": "admin"
+    }
+  ],
+  "x-contract-baseline": "docs/CONTRACT-BASELINE.md",
+  "x-idempotency-key-scope": [
+    "tenant_id",
+    "actor_or_service_identity",
+    "job_type",
+    "idempotency_key"
+  ],
+  "x-dev-mode": {
+    "service_auth.mode": {
+      "allowed": [
+        "mtls",
+        "local_cert",
+        "insecure_dev"
+      ],
+      "production": {
+        "allowed": [
+          "mtls"
+        ]
+      },
+      "insecure_dev": {
+        "explicit": true,
+        "requires_warning_acknowledged": true,
+        "startup_validation": "Refuse startup unless insecure_dev is explicitly selected, warning_acknowledged=true, and a visible warning is emitted.",
+        "warning": "insecure_dev disables service authentication and must never be used in production."
+      },
+      "local_cert": {
+        "production_allowed": false,
+        "description": "Local certificate mode is allowed only outside production and still validates certificate paths and service identity."
+      }
+    }
+  },
+  "x-legacy-sync-adapters": {
+    "paths": [
+      "/v1/ingest",
+      "/v1/feedback",
+      "/v1/feedback/regression",
+      "/v1/feedback/rollback",
+      "/v1/entries"
+    ],
+    "semantics": "The adapter calls SubmitJob(wait=true), waits for a terminal state, and maps the terminal error back to the original HTTP semantics. It must not convert every terminal error to 500 or 202.",
+    "error_mapping": [
+      {
+        "terminal_codes": [
+          "conflict",
+          "version_conflict",
+          "idempotency_conflict"
+        ],
+        "http_status": 409,
+        "retryable": false
+      },
+      {
+        "terminal_codes": [
+          "forbidden"
+        ],
+        "http_status": 403,
+        "retryable": false
+      },
+      {
+        "terminal_codes": [
+          "bad_request",
+          "unsupported_filter",
+          "unsupported_format",
+          "validation_failed"
+        ],
+        "http_status": 400,
+        "retryable": false
+      },
+      {
+        "terminal_codes": [
+          "worker_unavailable",
+          "index_unavailable",
+          "embedding_unavailable",
+          "fact_store_unavailable"
+        ],
+        "http_status": 503,
+        "retryable": true
+      },
+      {
+        "terminal_codes": [
+          "request_timeout",
+          "embedding_timeout",
+          "legacy_sync_timeout"
+        ],
+        "http_status": 504,
+        "retryable": true,
+        "details_required": [
+          "job_id"
+        ],
+        "recovery": "The client polls GET /v1/jobs/{job_id} or repeats lookup with the same idempotency key. The accepted job is not cancelled automatically."
+      }
+    ],
+    "authoritative_errors": "After any authoritative HTTP 4xx/5xx is received, legacy clients must return it unchanged and must not read a local snapshot."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": [
+          "operations"
+        ],
+        "summary": "Liveness probe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Process is alive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "getReadiness",
+        "tags": [
+          "operations"
+        ],
+        "summary": "Readiness probe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Process is ready to serve traffic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "getMetrics",
+        "tags": [
+          "operations"
+        ],
+        "summary": "Prometheus metrics export",
+        "description": "Metrics labels must remain low-cardinality; raw query text, prompts, tokens, and user information are forbidden.",
+        "responses": {
+          "200": {
+            "description": "Prometheus text exposition.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/v1/search": {
+      "post": {
+        "operationId": "searchKnowledge",
+        "tags": [
+          "query"
+        ],
+        "summary": "Search knowledge and assemble an EvidenceBundle",
+        "description": "The request selects policy_id only. qaqd computes the query embedding; qaq-index returns ordered raw candidates and qualified folded representatives. Index or embedding failure is authoritative and fail-closed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search result with stable raw candidate order and qualified representatives.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/fetch/evidence": {
+      "post": {
+        "operationId": "fetchEvidence",
+        "tags": [
+          "query"
+        ],
+        "summary": "Fetch complete evidence by evidence_id or fetch_handle",
+        "description": "Fetch enforces tenant/project/org authorization and never accepts a bare SourceRef as a cross-tenant capability.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FetchEvidenceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Complete evidence and citation envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FetchEvidenceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/fetch/document": {
+      "post": {
+        "operationId": "fetchDocument",
+        "tags": [
+          "query"
+        ],
+        "summary": "Fetch a normalized document page",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FetchDocumentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Normalized document page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FetchDocumentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/resolve": {
+      "post": {
+        "operationId": "resolveSource",
+        "tags": [
+          "query"
+        ],
+        "summary": "Resolve evidence, entry version, or SourceRef",
+        "description": "Resolution prefers evidence_id or entry_id + version. A bare SourceRef is allowed only inside the current tenant/project authorization context. Resolve mode performs deterministic four-level anchor relocation over visible candidates and returns 200 with resolved/drifted/unresolved state; 409 ambiguous_source_ref applies only to ordinary FetchEvidence lookup. The legacy source_ref/quote request and response shapes remain accepted during the compatibility window.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resolved, drifted, or unresolved citation state; new and legacy response shapes are both defined.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/jobs": {
+      "post": {
+        "operationId": "createJob",
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Create an asynchronous job",
+        "description": "Idempotency scope is (tenant_id, actor_or_service_identity, job_type, idempotency_key). Idempotent replay is checked before version preconditions. The same key with a different normalized request returns 409.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Job accepted, or the original job returned on idempotent replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/jobs/lookup": {
+      "get": {
+        "operationId": "lookupJobByIdempotencyKey",
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Find a job by idempotency key",
+        "description": "Tenant and actor/service identity are derived from authentication. Together with job_type and idempotency_key they form the frozen idempotency scope.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/JobTypeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original job for the idempotency scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/jobs/{job_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/JobIdPath"
+        }
+      ],
+      "get": {
+        "operationId": "getJob",
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Get job status",
+        "responses": {
+          "200": {
+            "description": "Current job read model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/jobs/{job_id}/cancel": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/JobIdPath"
+        }
+      ],
+      "post": {
+        "operationId": "cancelJob",
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Cancel a job",
+        "description": "Cancellation is explicit. Legacy synchronous timeout does not cancel the accepted job automatically.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Job after cancellation request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/uploads": {
+      "post": {
+        "operationId": "createUpload",
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Create an upload session and file manifest",
+        "description": "The create call reserves the job and exact file manifest. Files must be uploaded before commit; the worker processes only committed upload jobs.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Upload session created, or the original session returned on idempotent replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/uploads/{upload_id}/files/{file_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/UploadIdPath"
+        },
+        {
+          "$ref": "#/components/parameters/FileIdPath"
+        }
+      ],
+      "put": {
+        "operationId": "uploadFile",
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Upload one declared file",
+        "description": "The server verifies the uploaded byte count and SHA-256 against the manifest before marking the file verified. M3-1 supports idempotent whole-file retry; Range/resumable upload is deferred.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "File uploaded and hash verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadFileReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/uploads/{upload_id}/commit": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/UploadIdPath"
+        },
+        {
+          "$ref": "#/components/parameters/IdempotencyKeyHeader"
+        }
+      ],
+      "post": {
+        "operationId": "commitUpload",
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Commit an upload and enqueue processing",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadCommitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Upload committed and upload_commit job accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadCommitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/uploads/{upload_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/UploadIdPath"
+        }
+      ],
+      "get": {
+        "operationId": "getUploadSession",
+        "tags": [
+          "uploads"
+        ],
+        "summary": "Read upload session and file progress",
+        "description": "Returns the authoritative session state for timeout recovery, cancellation diagnosis, and commit verification.",
+        "responses": {
+          "200": {
+            "description": "Current upload session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/ingest": {
+      "post": {
+        "operationId": "legacyIngest",
+        "tags": [
+          "legacy"
+        ],
+        "summary": "Legacy synchronous ingest",
+        "description": "Compatibility adapter over SubmitJob(wait=true). Terminal errors retain original HTTP semantics; timeout returns 504 with details.job_id.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OptionalIdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegacyIngestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synchronous ingest result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyIngestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/LegacySyncTimeout"
+          }
+        }
+      }
+    },
+    "/v1/retrieve": {
+      "post": {
+        "operationId": "legacyRetrieve",
+        "tags": [
+          "legacy"
+        ],
+        "summary": "Legacy synchronous retrieve",
+        "description": "Preserves the legacy hits response shape. search_inline_text_max_chars defaults to 0, so this path does not truncate inline text unless an explicit policy profile enables it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegacyRetrieveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Legacy retrieve result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRetrieveResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/feedback": {
+      "post": {
+        "operationId": "legacyFeedback",
+        "tags": [
+          "legacy"
+        ],
+        "summary": "Legacy synchronous feedback",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OptionalIdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegacyFeedbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Legacy feedback result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyFeedbackResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/LegacySyncTimeout"
+          }
+        }
+      }
+    },
+    "/v1/feedback/regression": {
+      "post": {
+        "operationId": "legacyFeedbackRegression",
+        "tags": [
+          "legacy"
+        ],
+        "summary": "Legacy synchronous feedback regression",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OptionalIdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegacyRegressionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Legacy regression result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRegressionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/LegacySyncTimeout"
+          }
+        }
+      }
+    },
+    "/v1/feedback/rollback": {
+      "post": {
+        "operationId": "legacyFeedbackRollback",
+        "tags": [
+          "legacy"
+        ],
+        "summary": "Legacy synchronous feedback rollback",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OptionalIdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegacyRollbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Legacy rollback result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyRollbackResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/LegacySyncTimeout"
+          }
+        }
+      }
+    },
+    "/v1/entries": {
+      "post": {
+        "operationId": "legacyEntries",
+        "tags": [
+          "legacy"
+        ],
+        "summary": "Legacy synchronous entries operation",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OptionalIdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegacyEntriesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Legacy entries result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyEntriesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/LegacySyncTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/snapshot": {
+      "get": {
+        "operationId": "getSnapshotStatus",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get active and in-progress snapshot status",
+        "description": "Requires admin:read. Snapshot publication failure must leave the previous active snapshot intact.",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "query",
+            "required": false,
+            "description": "Tenant ID. Defaults to the authenticated token tenant; AllAccess may select another tenant.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Snapshot status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/snapshot/rollback": {
+      "post": {
+        "operationId": "rollbackSnapshot",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Roll back the active snapshot pointer",
+        "description": "Requires admin:write. Rollback changes the active pointer only; committed facts are not deleted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnapshotRollbackRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Snapshot rollback job accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/knowledge-profile": {
+      "get": {
+        "operationId": "listKnowledgeProfiles",
+        "tags": [
+          "admin"
+        ],
+        "summary": "List compiled knowledge profiles",
+        "description": "Requires admin:read. Returns profile identity, version, and canonical configuration hash without exposing profile content.",
+        "responses": {
+          "200": {
+            "description": "Knowledge profiles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProfileListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/knowledge-profile/validate": {
+      "post": {
+        "operationId": "validateKnowledgeProfile",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Validate a candidate knowledge profile without activating it",
+        "description": "Requires admin:write. Validation checks the strict TOML profile contract and returns diagnostics without changing the active profile.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeProfileValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProfileValidationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/knowledge-profile/status": {
+      "get": {
+        "operationId": "getKnowledgeProfileStatus",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Resolve a knowledge profile for a tenant and project",
+        "description": "Requires admin:read. Resolves the selected profile with tenant and optional project overlays and returns the compiled snapshot.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/KnowledgeProfileTenantQuery"
+          },
+          {
+            "$ref": "#/components/parameters/KnowledgeProfileProjectQuery"
+          },
+          {
+            "$ref": "#/components/parameters/KnowledgeProfileProfileQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resolved knowledge profile snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProfileSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/knowledge-profile/reload": {
+      "post": {
+        "operationId": "reloadKnowledgeProfile",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Reload the active knowledge profile",
+        "description": "Requires admin:write. expected_config_hash prevents lost updates; a hash mismatch returns 409 and retains the old active profile.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeProfileReloadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reloaded knowledge profile snapshot.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeProfileSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/jobs/{job_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/JobIdPath"
+        },
+        {
+          "name": "tenant",
+          "in": "query",
+          "required": false,
+          "description": "Tenant ID. Defaults to the authenticated token tenant; AllAccess may select another tenant.",
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "adminGetJob",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get any job as admin",
+        "description": "Requires admin:read.",
+        "responses": {
+          "200": {
+            "description": "Job status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/jobs/{job_id}/retry": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/JobIdPath"
+        }
+      ],
+      "post": {
+        "operationId": "adminRetryJob",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Retry a failed or dead-letter job",
+        "description": "Requires admin:write. Retry preserves the original job identity and diagnostics.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminJobRetryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Retry accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/config": {
+      "get": {
+        "operationId": "getConfig",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get the active versioned configuration document",
+        "description": "Requires admin:read and AllAccess because this is a global deployment configuration. Returns a redacted inspection view, not a reload candidate; reload requires the complete unredacted TOML document.",
+        "responses": {
+          "200": {
+            "description": "Active configuration document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigDocument"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/config/validate": {
+      "post": {
+        "operationId": "validateConfig",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Validate a candidate configuration without activating it",
+        "description": "Requires admin:write and AllAccess because this is a global deployment configuration. Validation checks schema, scope, and cross-field rules; failure leaves the active version unchanged.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigValidationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    },
+    "/v1/admin/config/reload": {
+      "post": {
+        "operationId": "reloadConfig",
+        "tags": [
+          "admin"
+        ],
+        "summary": "Atomically activate a validated configuration version",
+        "description": "Requires admin:write and AllAccess because this is a global deployment configuration. expected_config_hash prevents lost updates; a failed reload retains the old active version.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigReloadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuration activated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigReloadResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "opaque",
+        "description": "Static user Bearer token mapped to Claims. Admin operations additionally require admin scopes."
+      },
+      "mutualTLS": {
+        "type": "mutualTLS",
+        "description": "Service-to-service mTLS identity. Production requires this mode; insecure_dev is an explicit non-production extension only."
+      }
+    },
+    "parameters": {
+      "JobIdPath": {
+        "name": "job_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "KnowledgeProfileTenantQuery": {
+        "name": "tenant",
+        "in": "query",
+        "required": false,
+        "description": "Defaults to the authenticated admin tenant when omitted.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "KnowledgeProfileProjectQuery": {
+        "name": "project",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^(?:|[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+        }
+      },
+      "KnowledgeProfileProfileQuery": {
+        "name": "profile",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+        }
+      },
+      "UploadIdPath": {
+        "name": "upload_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "FileIdPath": {
+        "name": "file_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "JobTypeQuery": {
+        "name": "job_type",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/JobType"
+        }
+      },
+      "IdempotencyKeyQuery": {
+        "name": "idempotency_key",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "IdempotencyKeyHeader": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Scoped by tenant, authenticated actor/service identity, and operation job type.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      },
+      "OptionalIdempotencyKeyHeader": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "description": "Optional for legacy compatibility; when supplied it must match any body idempotency_key.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        }
+      }
+    },
+    "headers": {
+      "RetryAfter": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "WWWAuthenticate": {
+        "description": "Authentication challenge.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "400 bad_request, unsupported_filter, unsupported_format, or validation_failed.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "401 unauthorized; missing, invalid, or expired credentials.",
+        "headers": {
+          "WWW-Authenticate": {
+            "$ref": "#/components/headers/WWWAuthenticate"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "403 forbidden; authenticated identity lacks tenant/project/org/scope permission.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "404 not_found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "409 conflict, version_conflict, idempotency_conflict, or ambiguous_source_ref.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "429 rate_limited; bounded queue or per-tenant quota exceeded.",
+        "headers": {
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "503 worker_unavailable, index_unavailable, embedding_unavailable, or fact_store_unavailable. No silent empty result or stale snapshot fallback is allowed.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "GatewayTimeout": {
+        "description": "504 request_timeout or embedding_timeout.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      },
+      "LegacySyncTimeout": {
+        "description": "504 from a legacy synchronous adapter. details.job_id is required so the client can poll or look up the accepted job with the same idempotency key.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LegacySyncTimeoutError"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "SchemaVersion": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+        "default": "1"
+      },
+      "RequestContextInput": {
+        "$ref": "../schemas/request-context.schema.json#/$defs/RequestContextInput"
+      },
+      "RequestContext": {
+        "$ref": "../schemas/request-context.schema.json"
+      },
+      "Claims": {
+        "$ref": "../schemas/claims.schema.json"
+      },
+      "PolicySnapshot": {
+        "$ref": "../schemas/policy-snapshot.schema.json"
+      },
+      "CitationEnvelope": {
+        "$ref": "../schemas/citation-envelope.schema.json"
+      },
+      "EvidenceBundle": {
+        "$ref": "../schemas/evidence-bundle.schema.json"
+      },
+      "Representative": {
+        "$ref": "../schemas/evidence-bundle.schema.json#/$defs/Representative"
+      },
+      "RawCandidate": {
+        "$ref": "../schemas/evidence-bundle.schema.json#/$defs/RawCandidate"
+      },
+      "EntryView": {
+        "$ref": "../schemas/evidence-bundle.schema.json#/$defs/EntryView"
+      },
+      "JobType": {
+        "$ref": "../schemas/job.schema.json#/$defs/JobType"
+      },
+      "JobStatus": {
+        "$ref": "../schemas/job.schema.json"
+      },
+      "ErrorEnvelope": {
+        "$ref": "../schemas/error-envelope.schema.json"
+      },
+      "LegacySyncTimeoutError": {
+        "$ref": "../schemas/error-envelope.schema.json#/$defs/LegacySyncTimeoutError"
+      },
+      "FieldError": {
+        "$ref": "../schemas/error-envelope.schema.json#/$defs/FieldError"
+      },
+      "UploadSession": {
+        "$ref": "../schemas/upload.schema.json"
+      },
+      "UploadFileManifest": {
+        "$ref": "../schemas/upload.schema.json#/$defs/UploadFileManifest"
+      },
+      "UploadFileReceipt": {
+        "$ref": "../schemas/upload.schema.json#/$defs/UploadFileReceipt"
+      },
+      "PluginManifest": {
+        "$ref": "../schemas/plugin-manifest.schema.json"
+      },
+      "Deployment": {
+        "$ref": "../schemas/deployment.schema.json"
+      },
+      "VisibilityFilter": {
+        "$ref": "../schemas/common.schema.json#/$defs/VisibilityFilter"
+      },
+      "SearchRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context",
+          "query_text"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContextInput"
+          },
+          "query_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "include_raw_candidates": {
+            "type": "boolean",
+            "default": false
+          },
+          "index_version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/VisibilityFilter"
+          }
+        },
+        "$comment": "Requests select policy_id through context; retrieval and text-limit knobs cannot be overridden."
+      },
+      "SearchResponse": {
+        "$ref": "../schemas/evidence-bundle.schema.json#/$defs/SearchResponse"
+      },
+      "FetchEvidenceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContextInput"
+          },
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "fetch_handle": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,255}$"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "evidence_id"
+            ]
+          },
+          {
+            "required": [
+              "fetch_handle"
+            ]
+          }
+        ]
+      },
+      "FetchEvidenceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context",
+          "evidence",
+          "citation"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContext"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/Representative"
+          },
+          "citation": {
+            "$ref": "#/components/schemas/CitationEnvelope"
+          }
+        }
+      },
+      "FetchDocumentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContextInput"
+          },
+          "doc_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 20
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "doc_id"
+            ]
+          },
+          {
+            "required": [
+              "path",
+              "version"
+            ]
+          }
+        ]
+      },
+      "FetchDocumentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context",
+          "document"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContext"
+          },
+          "document": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "doc_id",
+              "tenant_id",
+              "project_id",
+              "path",
+              "version",
+              "page",
+              "page_size",
+              "total_pages",
+              "text",
+              "text_sha256",
+              "text_truncated",
+              "next_page"
+            ],
+            "properties": {
+              "doc_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "tenant_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "project_id": {
+                "type": "string",
+                "pattern": "^(?:|[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "page_size": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "total_pages": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "text": {
+                "type": "string"
+              },
+              "text_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "text_truncated": {
+                "type": "boolean",
+                "default": false
+              },
+              "next_page": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              }
+            }
+          }
+        }
+      },
+      "ResolveRequestV1": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContextInput"
+          },
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "entry_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source_ref": {
+            "type": "string",
+            "pattern": "^[^#]+#[^#]*~[0-9]+$"
+          },
+          "quote": {
+            "type": "string"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "evidence_id"
+            ]
+          },
+          {
+            "required": [
+              "entry_id",
+              "version"
+            ]
+          },
+          {
+            "required": [
+              "source_ref"
+            ]
+          }
+        ]
+      },
+      "LegacyResolveRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_ref"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "source_ref": {
+            "type": "string",
+            "pattern": "^[^#]+#[^#]*~[0-9]+$"
+          },
+          "quote": {
+            "type": "string"
+          }
+        },
+        "$comment": "Legacy request shape; tenant/project context is derived from authentication during the compatibility window."
+      },
+      "ResolveRequest": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ResolveRequestV1"
+          },
+          {
+            "$ref": "#/components/schemas/LegacyResolveRequest"
+          }
+        ]
+      },
+      "ResolveResponseV1": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context",
+          "citation",
+          "entry",
+          "quote",
+          "state"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContext"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntryView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "drifted",
+              "unresolved"
+            ]
+          }
+        }
+      },
+      "LegacyResolveResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entry",
+          "quote",
+          "state"
+        ],
+        "properties": {
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LegacyEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "drifted",
+              "unresolved"
+            ]
+          }
+        }
+      },
+      "ResolveResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ResolveResponseV1"
+          },
+          {
+            "$ref": "#/components/schemas/LegacyResolveResponse"
+          }
+        ]
+      },
+      "CreateJobRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context",
+          "job_type",
+          "idempotency_key",
+          "payload"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContextInput"
+          },
+          "job_type": {
+            "$ref": "#/components/schemas/JobType"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "payload": {
+            "$ref": "../schemas/job.schema.json#/$defs/JobPayload"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expected_state_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expected_entry_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expected_seq": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "job_type": {
+                  "const": "ingest"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "$ref": "../schemas/job.schema.json#/$defs/IngestJobPayload"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "job_type": {
+                  "const": "feedback"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "$ref": "../schemas/job.schema.json#/$defs/FeedbackJobPayload"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "job_type": {
+                  "const": "regression"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "$ref": "../schemas/job.schema.json#/$defs/RegressionJobPayload"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "job_type": {
+                  "const": "rollback"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "$ref": "../schemas/job.schema.json#/$defs/RollbackJobPayload"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "job_type": {
+                  "const": "entry_upsert"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "$ref": "../schemas/job.schema.json#/$defs/EntryUpsertJobPayload"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "job_type": {
+                  "const": "entry_edit"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "$ref": "../schemas/job.schema.json#/$defs/EntryEditJobPayload"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "job_type": {
+                  "const": "upload_commit"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "payload": {
+                  "$ref": "../schemas/job.schema.json#/$defs/UploadCommitJobPayload"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CancelJobRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context",
+          "job_id"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContextInput"
+          },
+          "job_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "UploadCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context",
+          "package_format",
+          "files"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContextInput"
+          },
+          "package_format": {
+            "type": "string",
+            "enum": [
+              "markdown_metadata_v1"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/UploadFileManifest"
+            }
+          },
+          "metadata": {
+            "$ref": "../schemas/upload.schema.json#/$defs/UploadMetadata"
+          }
+        }
+      },
+      "UploadCommitRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context",
+          "manifest_sha256"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContextInput"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "UploadCommitResponse": {
+        "$ref": "../schemas/upload.schema.json#/$defs/UploadCommitResponse"
+      },
+      "LegacyIngestRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "format",
+          "content",
+          "scope",
+          "project_id",
+          "source_type"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "md",
+              "text",
+              "structured"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(?:global|org:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|project:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?:|[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "formal",
+              "project_doc",
+              "meeting",
+              "chat"
+            ]
+          }
+        }
+      },
+      "LegacyIngestResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "entry_ids",
+          "chunk_count",
+          "event_seq",
+          "idempotent",
+          "superseded"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "entry_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          },
+          "chunk_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "event_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotent": {
+            "type": "boolean",
+            "default": false
+          },
+          "superseded": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          }
+        }
+      },
+      "LegacyRetrieveRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query",
+          "filter"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "project_id": {
+                "type": "string",
+                "pattern": "^(?:|[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "^(?:global|org:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|project:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+              }
+            }
+          },
+          "k": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        }
+      },
+      "LegacyHitMeta": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "source_type",
+          "auth",
+          "anchor_state",
+          "scope",
+          "project_id",
+          "conflict",
+          "alias",
+          "version",
+          "source_ref",
+          "qualified"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "pending",
+              "historical",
+              "deprecated"
+            ]
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "formal",
+              "project_doc",
+              "meeting",
+              "chat"
+            ]
+          },
+          "auth": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "anchor_state": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "drifted",
+              "unresolved",
+              "unknown"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(?:global|org:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|project:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?:|[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "conflict": {
+            "type": "boolean",
+            "default": false
+          },
+          "conflict_with": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "alias": {
+            "type": "boolean",
+            "default": false
+          },
+          "canonical_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source_ref": {
+            "type": "string",
+            "pattern": "^[^#]+#[^#]*~[0-9]+$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "matched_by": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dense",
+                "bm25",
+                "entity",
+                "title",
+                "time"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "rrf": {
+            "type": "number",
+            "minimum": 0
+          },
+          "bm25": {
+            "type": "number"
+          },
+          "qualified": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LegacyHit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "chunk_id",
+          "entry_ids",
+          "text",
+          "meta",
+          "sim"
+        ],
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "entry_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            }
+          },
+          "text": {
+            "type": "string"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/LegacyHitMeta"
+          },
+          "sim": {
+            "type": "number"
+          }
+        }
+      },
+      "LegacyRetrieveResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "hits",
+          "folded",
+          "pool_size"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyHit"
+            }
+          },
+          "folded": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "pool_size": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "correlation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          }
+        }
+      },
+      "LegacyFeedbackRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trace_id",
+          "type",
+          "content"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "trace_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "correction",
+              "gap",
+              "confirm"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "correlation_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "target_refs": {
+            "type": "array",
+            "items": {
+              "$ref": "../schemas/job.schema.json#/$defs/TargetRef"
+            }
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "fact_key": {
+            "type": "string"
+          },
+          "feedback_scope": {
+            "type": "string",
+            "pattern": "^(?:global|org:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|project:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "expected_action": {
+            "type": "string"
+          },
+          "correction_content": {
+            "type": "string"
+          },
+          "correction_kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "expected_entry_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expected_state_version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "LegacyFeedbackResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "event_id",
+          "seq",
+          "state_version",
+          "idempotent",
+          "applied",
+          "applied_to_runtime",
+          "reason_codes"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "derived_from_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "idempotent": {
+            "type": "boolean",
+            "default": false
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "applied_to_runtime": {
+            "type": "boolean"
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cache_epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invalidation_required": {
+            "type": "boolean"
+          },
+          "shadow_validated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LegacyRegressionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "state_version",
+          "baseline",
+          "candidate",
+          "core_diff_count"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(?:global|org:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|project:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "state_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "baseline": {
+            "$ref": "../schemas/job.schema.json#/$defs/FeedbackMetrics"
+          },
+          "candidate": {
+            "$ref": "../schemas/job.schema.json#/$defs/FeedbackMetrics"
+          },
+          "core_diff_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          }
+        }
+      },
+      "LegacyRegressionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "event_id",
+          "seq",
+          "scope",
+          "verdict",
+          "reasons",
+          "state_version",
+          "state_hash",
+          "shadow_validated",
+          "applied_to_runtime",
+          "idempotent"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(?:global|org:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|project:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "inconclusive"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "state_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "shadow_validated": {
+            "type": "boolean"
+          },
+          "applied_to_runtime": {
+            "type": "boolean"
+          },
+          "idempotent": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "LegacyRollbackRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "to_version"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(?:global|org:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|project:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "to_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "expected_state_version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "LegacyRollbackResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "event_id",
+          "seq",
+          "scope",
+          "state_version",
+          "state_hash",
+          "derived_from_seq",
+          "rollback_to",
+          "applied_to_runtime",
+          "idempotent"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(?:global|org:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|project:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "state_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "state_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "derived_from_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rollback_to": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "applied_to_runtime": {
+            "type": "boolean"
+          },
+          "idempotent": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "LegacyEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path",
+          "section",
+          "block_idx",
+          "text",
+          "scope",
+          "project_id",
+          "status",
+          "source_type",
+          "version",
+          "source_ref"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section": {
+            "type": "string"
+          },
+          "block_idx": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(?:global|org:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}|project:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?:|[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "pending",
+              "historical",
+              "deprecated"
+            ]
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "formal",
+              "project_doc",
+              "meeting",
+              "chat"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "supersedes_id": {
+            "type": "string"
+          },
+          "source_ref": {
+            "type": "string",
+            "pattern": "^[^#]+#[^#]*~[0-9]+$"
+          }
+        }
+      },
+      "LegacyEntriesRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "get",
+              "search",
+              "upsert",
+              "edit"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "query": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^(?:|[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/LegacyEntry"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "op": {
+                  "const": "get"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "id"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "op": {
+                  "const": "search"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "query"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "op": {
+                  "enum": [
+                    "upsert",
+                    "edit"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "entry"
+              ]
+            }
+          }
+        ]
+      },
+      "LegacyEntriesResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/LegacyEntry"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegacyEntry"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "ReadyResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ready",
+          "service",
+          "checks"
+        ],
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "qaqd",
+              "qaq-worker",
+              "qaq-index"
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "ok"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SnapshotManifest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tenant_id",
+          "index_version",
+          "fact_seq",
+          "schema_version",
+          "checksum",
+          "artifact_uri",
+          "created_at",
+          "status"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "index_version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "fact_seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "checksum": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "artifact_uri": {
+            "type": "string",
+            "format": "uri"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "building",
+              "artifact_written",
+              "publishing",
+              "loaded",
+              "active",
+              "failed"
+            ]
+          }
+        }
+      },
+      "SnapshotStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tenant_id",
+          "active",
+          "in_progress",
+          "history"
+        ],
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "active": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SnapshotManifest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "in_progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SnapshotManifest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SnapshotManifest"
+            }
+          }
+        }
+      },
+      "SnapshotRollbackRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context",
+          "target_index_version"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContextInput"
+          },
+          "target_index_version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "expected_active_index_version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminJobRetryRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "context",
+          "job_id"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "context": {
+            "$ref": "#/components/schemas/RequestContextInput"
+          },
+          "job_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "KnowledgeProfileSnapshot": {
+        "$ref": "../schemas/knowledge-profile-snapshot.schema.json"
+      },
+      "KnowledgeProfileListResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "profiles"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "profile_id",
+                "profile_version",
+                "config_hash"
+              ],
+              "properties": {
+                "profile_id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+                },
+                "profile_version": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$"
+                },
+                "config_hash": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "KnowledgeProfileValidateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "content_type",
+          "content"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "content_type": {
+            "const": "application/toml"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "KnowledgeProfileValidationError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "KnowledgeProfileValidationResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "valid",
+          "errors",
+          "config_hash"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeProfileValidationError"
+            }
+          },
+          "config_hash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "KnowledgeProfileReloadRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "expected_config_hash"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "expected_config_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "tenant_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "profile_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          }
+        }
+      },
+      "ConfigDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "config_hash",
+          "policy_id",
+          "policy_version",
+          "content_type",
+          "content"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "config_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "policy_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "policy_version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "content_type": {
+            "const": "application/toml"
+          },
+          "content": {
+            "type": "string",
+            "description": "TOML inspection view with secrets and internal paths redacted; not a valid reload candidate."
+          }
+        }
+      },
+      "ConfigValidateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "content_type",
+          "content"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "content_type": {
+            "const": "application/toml"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "ConfigValidationResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "valid",
+          "errors",
+          "config_hash"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "config_hash": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "ConfigReloadRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "expected_config_hash",
+          "content_type",
+          "content"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "expected_config_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "content_type": {
+            "const": "application/toml"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "ConfigReloadResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "policy_id",
+          "policy_version",
+          "config_hash",
+          "reloaded_at"
+        ],
+        "properties": {
+          "schema_version": {
+            "$ref": "#/components/schemas/SchemaVersion"
+          },
+          "policy_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "policy_version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "config_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "reloaded_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

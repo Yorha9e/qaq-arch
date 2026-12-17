@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "policy-snapshot.schema.json",
+  "title": "QAQ compiled policy snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_id",
+    "policy_version",
+    "config_hash",
+    "tenant_id",
+    "project_id",
+    "recall_policy",
+    "top_k",
+    "context_budget",
+    "min_sim",
+    "search_inline_text_max_chars",
+    "fetch_evidence_text_max_chars",
+    "fetch_document_text_max_chars",
+    "fetch_document_page_size",
+    "upload_max_bytes",
+    "upload_max_total_bytes",
+    "upload_chunk_size_bytes",
+    "feedback_enabled",
+    "feedback_shadow_enabled",
+    "feedback_max_target_refs"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/SchemaVersion"
+    },
+    "policy_id": {
+      "$ref": "common.schema.json#/$defs/PolicyId"
+    },
+    "policy_version": {
+      "$ref": "common.schema.json#/$defs/PolicyVersion"
+    },
+    "config_hash": {
+      "$ref": "common.schema.json#/$defs/ConfigHash"
+    },
+    "tenant_id": {
+      "$ref": "common.schema.json#/$defs/TenantId"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/ProjectId"
+    },
+    "recall_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dense",
+        "bm25",
+        "entity",
+        "title",
+        "time",
+        "per_channel_k",
+        "bm25_k",
+        "rrf_k",
+        "pool_cap",
+        "bm25_theta",
+        "bm25_qualified_rank"
+      ],
+      "properties": {
+        "dense": {
+          "type": "boolean",
+          "default": true
+        },
+        "bm25": {
+          "type": "boolean",
+          "default": true
+        },
+        "entity": {
+          "type": "boolean",
+          "default": true
+        },
+        "title": {
+          "type": "boolean",
+          "default": true
+        },
+        "time": {
+          "type": "boolean",
+          "default": true
+        },
+        "per_channel_k": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 20
+        },
+        "bm25_k": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0,
+          "description": "0 uses per_channel_k."
+        },
+        "rrf_k": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 60
+        },
+        "pool_cap": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 40
+        },
+        "bm25_theta": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0
+        },
+        "bm25_qualified_rank": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 5
+        }
+      }
+    },
+    "top_k": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 20
+    },
+    "context_budget": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 6
+    },
+    "min_sim": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "default": 0.55
+    },
+    "search_inline_text_max_chars": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "0=不截断；只有显式 profile 配置大于 0 时才截断检索代表正文。",
+      "$comment": "0=不截断，保持旧 /v1/retrieve 行为等价。"
+    },
+    "fetch_evidence_text_max_chars": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "0=不截断完整证据正文。"
+    },
+    "fetch_document_text_max_chars": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "0=不截断文档页正文。"
+    },
+    "fetch_document_page_size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 20
+    },
+    "upload_max_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 10485760
+    },
+    "upload_max_total_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 134217728
+    },
+    "upload_chunk_size_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1048576
+    },
+    "feedback_enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "feedback_shadow_enabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "feedback_max_target_refs": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 20
+    }
+  },
+  "$comment": "Requests may select policy_id only; they cannot override compiled knobs."
+}

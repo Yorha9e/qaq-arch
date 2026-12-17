@@ -1,0 +1,31 @@
+[llm]
+model = "test-model"
+
+[retrieval]
+top_k = 0
+context_budget = 0
+min_sim = 0
+
+[recall]
+dense = true
+bm25 = false
+entity = true
+title = false
+time = true
+per_channel_k = 12
+bm25_k = 0
+rrf_k = 30
+pool_cap = 25
+bm25_theta = 0.0
+bm25_qualified_rank = 4
+
+[credit]
+context_budget = 9
+
+[server]
+addr = "127.0.0.1:8080"
+
+[[server.tokens]]
+token = "test-token"
+identity = "test-user"
+projects = ["p1"]
